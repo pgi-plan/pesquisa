@@ -1,19 +1,26 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR">
 
 <head>
   <meta charset="UTF-8">
-  <title>UFF Research Areas Dashboard | Evolução e Tendências</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>UFF Research Dashboard | Produção científica e impacto</title>
+
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
   <script src="https://cdn.plot.ly/plotly-2.24.1.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
-      --light-bg: #f8fafc;
-      --card-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      --light-bg: #f6f9f8;
+      --card-shadow: 0 4px 12px rgba(6, 59, 44, 0.08);
       --border-radius: 10px;
-      --transition: all 0.3s ease;
+      /* Uma cor por métrica, igual nos cards, nas listas e nos gráficos */
+      --publicacoes: #047857;
+      --citacoes: #1D4ED8;
+      --porpub: #C2620A;
+      --fwci: #6D28D9;
     }
 
     * {
@@ -32,12 +39,11 @@
     }
 
     .container {
-      max-width: 1440px;
-      margin: 0 auto;
+      max-width: 1400px;
     }
 
     .dashboard-header {
-      background: linear-gradient(135deg, #059669 0%, #10B981 100%);
+      background: linear-gradient(120deg, #064e3b 0%, #047857 55%, #10b981 100%);
       border-radius: var(--border-radius);
       box-shadow: var(--card-shadow);
       margin-bottom: 30px;
@@ -48,47 +54,44 @@
     .dashboard-header h1 {
       font-weight: 700;
       font-size: 2.2rem;
-      margin-bottom: 8px;
-    }
-
-    .dashboard-header p {
-      font-size: 1rem;
-      opacity: 0.92;
-      max-width: 980px;
-      margin-bottom: 0;
+      margin-bottom: 10px;
     }
 
     .header-badge {
-      background-color: rgba(255, 255, 255, 0.18);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      border-radius: 50px;
-      padding: 8px 16px;
-      font-weight: 600;
-      font-size: 0.9rem;
-      backdrop-filter: blur(10px);
       display: inline-block;
-      margin-top: 12px;
+      padding: 7px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50px;
+      background: rgba(255, 255, 255, 0.18);
+      font-weight: 600;
+      font-size: 0.88rem;
     }
 
+    /* Cards */
     .indicator-card {
-      border-radius: var(--border-radius);
-      border: none;
-      box-shadow: var(--card-shadow);
-      transition: var(--transition);
       height: 100%;
-      margin-bottom: 20px;
-      overflow: hidden;
-      border-top: 4px solid;
+      border-radius: var(--border-radius);
+      border-top: 4px solid var(--c);
       background: white;
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      transition: all 0.3s ease;
     }
 
     .indicator-card:hover {
       transform: translateY(-5px);
-      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 8px 25px rgba(6, 59, 44, 0.15);
     }
 
     .indicator-card .card-body {
       padding: 20px;
+    }
+
+    .card-icon {
+      font-size: 1.8rem;
+      margin-bottom: 12px;
+      color: var(--c);
+      opacity: 0.9;
     }
 
     .card-title {
@@ -101,10 +104,11 @@
     }
 
     .indicator-value {
-      font-size: 2.15rem;
+      font-size: 2.2rem;
       font-weight: 700;
-      margin-bottom: 5px;
       line-height: 1.1;
+      margin-bottom: 5px;
+      color: var(--c);
     }
 
     .card-subtitle {
@@ -113,236 +117,451 @@
       margin-bottom: 0;
     }
 
-    .card-icon {
-      font-size: 1.8rem;
-      margin-bottom: 12px;
-      opacity: 0.9;
-    }
-
-    .card-1 {
-      border-top-color: #3B82F6;
-    }
-
-    .card-1 .indicator-value,
-    .card-1 .card-icon {
-      color: #3B82F6;
-    }
-
-    .card-2 {
-      border-top-color: #10B981;
-    }
-
-    .card-2 .indicator-value,
-    .card-2 .card-icon {
-      color: #10B981;
-    }
-
-    .card-3 {
-      border-top-color: #F59E0B;
-    }
-
-    .card-3 .indicator-value,
-    .card-3 .card-icon {
-      color: #F59E0B;
-    }
-
-    .card-4 {
-      border-top-color: #8B5CF6;
-    }
-
-    .card-4 .indicator-value,
-    .card-4 .card-icon {
-      color: #8B5CF6;
-    }
-
+    /* Seções */
     .section-header {
-      background: white;
-      border-radius: var(--border-radius);
-      box-shadow: var(--card-shadow);
       padding: 20px;
-      margin-bottom: 20px;
-      border-left: 4px solid;
-    }
-
-    .main-section {
-      border-left-color: #059669;
-    }
-
-    .analysis-section {
-      border-left-color: #3B82F6;
+      border-left: 4px solid var(--c);
+      border-radius: var(--border-radius);
+      background: white;
+      box-shadow: var(--card-shadow);
     }
 
     .section-title {
-      font-weight: 700;
-      font-size: 1.4rem;
-      margin-bottom: 0;
       display: flex;
       align-items: center;
+      margin-bottom: 0;
+      font-weight: 700;
+      font-size: 1.4rem;
     }
 
-    .section-icon {
+    .section-title i {
       margin-right: 10px;
       font-size: 1.5rem;
+      color: var(--c);
     }
 
-    .main-icon {
-      color: #059669;
-    }
-
-    .analysis-icon {
-      color: #3B82F6;
-    }
-
+    /* Gráficos */
     .chart-container {
-      background: white;
-      border-radius: var(--border-radius);
-      box-shadow: var(--card-shadow);
-      padding: 20px;
-      margin-bottom: 25px;
       height: 100%;
+      padding: 20px;
+      border-radius: var(--border-radius);
+      background: white;
+      box-shadow: var(--card-shadow);
     }
 
-    .chart-title {
-      font-size: 1.1rem;
-      font-weight: 600;
-      color: #1f2937;
-      margin-bottom: 15px;
+    .chart-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px 12px;
+      min-height: 40px;
+      margin-bottom: 12px;
       padding-bottom: 10px;
       border-bottom: 1px solid #e5e7eb;
     }
 
-    .chart-notes {
-      font-size: 0.85rem;
+    .chart-title {
+      margin-bottom: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: #1f2937;
+    }
+
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px 14px;
+      font-size: 0.78rem;
+      font-weight: 500;
       color: #6b7280;
-      margin-top: 12px;
-      padding-top: 12px;
-      border-top: 1px solid #f3f4f6;
+    }
+
+    .legenda span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legenda i {
+      position: relative;
+      width: 22px;
+      height: 3px;
+      background: var(--c);
+    }
+
+    .legenda i::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--c);
+      transform: translate(-50%, -50%);
+    }
+
+    .legenda i.ponto {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+    }
+
+    .legenda i.quadrado {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+    }
+
+    .legenda i.quadrado::after,
+    .legenda i.ponto::after {
+      display: none;
     }
 
     .chart-tabs {
-      background: #f9fafb;
-      border-radius: 8px;
-      padding: 4px;
-      margin-bottom: 15px;
       display: flex;
       flex-wrap: wrap;
       gap: 4px;
+      margin-bottom: 15px;
+      padding: 4px;
+      border-radius: 8px;
+      background: #eff5f3;
     }
 
     .tab-btn {
       flex: 1;
-      min-width: 140px;
-      padding: 8px 12px;
-      background: transparent;
+      padding: 8px 6px;
       border: none;
       border-radius: 6px;
+      background: transparent;
       font-weight: 600;
-      font-size: 0.78rem;
+      font-size: 0.88rem;
+      line-height: 1.25;
       color: #6b7280;
-      transition: var(--transition);
-      text-align: center;
+      transition: all 0.2s ease;
     }
 
     .tab-btn:hover {
-      background: #e5e7eb;
+      background: #dfebe7;
       color: #374151;
     }
 
     .tab-btn.active {
       background: white;
-      color: #059669;
+      color: var(--c, #047857);
       box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
     }
 
-    .score-tab.active {
-      color: #3B82F6;
-    }
-
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .botao-periodo {
+      display: none; /* aparece só no celular */
       align-items: center;
-      margin-bottom: 12px;
-    }
-
-    .filter-select {
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
-      padding: 8px 12px;
-      background: #fff;
-      min-width: 260px;
-      font-size: 0.9rem;
-    }
-
-    .insight-box {
-      background: #f8fafc;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 14px;
-      font-size: 0.92rem;
+      gap: 6px;
+      margin: 8px auto 0;
+      padding: 6px 14px;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+      border-radius: 50px;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+      font-size: 0.74rem;
+      font-weight: 600;
+      line-height: 1;
       color: #374151;
     }
 
-    .footer-note {
-      font-size: 0.85rem;
+    /* Barras horizontais das listas */
+    .barra {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #1f2937;
+      white-space: nowrap;
+    }
+
+    .barra i {
+      flex: none;
+      width: calc((100% - 44px) * var(--t)); /* 44px: espaço do valor */
+      height: 15px;
+      border-radius: 0 3px 3px 0;
+      background: var(--c);
+    }
+
+    /* Lista de áreas: cada linha abre a área ao lado; os títulos das colunas ordenam a lista */
+    .areas-cabecalho,
+    .area {
+      display: grid;
+      grid-template-columns: minmax(0, 1.9fr) repeat(4, minmax(0, 1fr)) 10px;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      padding: 0 8px;
+    }
+
+    .areas-cabecalho {
+      padding-bottom: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      line-height: 1.2;
       color: #6b7280;
-      text-align: center;
+    }
+
+    .ordenar {
+      border: none;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+    }
+
+    .ordenar:hover,
+    .ordenar.active {
+      color: var(--c);
+    }
+
+    .ordenar i {
+      margin-left: 4px;
+      opacity: 0.35;
+    }
+
+    .ordenar.active i {
+      opacity: 1;
+    }
+
+    .area {
+      min-height: 31px;
+      padding-top: 2px;
+      padding-bottom: 2px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      font-size: 0.84rem;
+      line-height: 1.2;
+      color: #374151;
+      text-align: left;
+      transition: background 0.2s ease;
+    }
+
+    .area:hover {
+      background: #f1f5f4;
+    }
+
+    .area.active {
+      background: #e3f3ed;
+      font-weight: 600;
+      color: #065f46;
+    }
+
+    .area .seta {
+      font-size: 0.7rem;
+      color: #cbd5e1;
+    }
+
+    .area.active .seta {
+      color: #047857;
+    }
+
+    .area:focus-visible,
+    .ordenar:focus-visible,
+    .seletor:focus-visible {
+      outline: 3px solid #93c5fd;
+      outline-offset: 1px;
+    }
+
+    /* Área escolhida */
+    #detalhe-area {
+      scroll-margin-top: 14px;
+    }
+
+    .seletor {
+      max-width: min(100%, 320px);
+      padding: 6px 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      background: white;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #065f46;
+    }
+
+    .quadros {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .quadro {
+      min-width: 0;
+      padding: 8px 6px 0;
+      border: 1px solid #e3ebe8;
+      border-top: 3px solid var(--c);
+      border-radius: 8px;
+    }
+
+    .quadro h5 {
+      margin: 0;
+      padding: 0 4px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .subareas-cabecalho,
+    .subarea {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) 1fr 1fr;
+      align-items: center;
+      gap: 12px;
+      min-height: 31px;
+      padding: 2px 0;
+      font-size: 0.82rem;
+      line-height: 1.2;
+      color: #374151;
+    }
+
+    .subareas-cabecalho {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .subareas-cabecalho span:first-child {
+      font-size: 0.9rem;
+      color: #1f2937;
+    }
+
+    /* Composição: a legenda segue a ordem das faixas */
+    .composicao-legenda {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      font-size: 0.84rem;
+      color: #374151;
+    }
+
+    .composicao-legenda div {
+      display: grid;
+      grid-template-columns: 12px 1fr auto;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 0;
+      border-bottom: 1px solid #f1f5f4;
+    }
+
+    .composicao-legenda i {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      background: var(--c);
+    }
+
+    .composicao-legenda b {
+      font-size: 0.84rem;
+    }
+
+    .composicao-legenda .titulo {
+      grid-template-columns: 1fr auto;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #6b7280;
+    }
+
+    .footer-note {
       margin-top: 40px;
       padding-top: 20px;
       border-top: 1px solid #e5e7eb;
+      font-size: 0.85rem;
+      color: #6b7280;
+      text-align: center;
     }
 
-    /* ===== Heatmap estilo da imagem ===== */
-    .heatmap-header {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-bottom: 10px;
+    .footer-note a {
+      color: #047857;
+      text-decoration: none;
     }
 
-    .heatmap-title {
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #0f172a;
-      margin: 0;
+    @media (max-width: 992px) {
+      .dashboard-header {
+        padding: 25px;
+      }
+
+      .dashboard-header h1 {
+        font-size: 1.8rem;
+      }
+
+      .indicator-value {
+        font-size: 1.9rem;
+      }
     }
 
-    .heatmap-tabs {
-      background: transparent !important;
-      padding: 0 !important;
-      margin-bottom: 0 !important;
-      gap: 10px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    @media (max-width: 767.98px) {
+      .dashboard-header h1 {
+        font-size: 1.6rem;
+      }
 
-    .heatmap-tabs .tab-btn {
-      flex: 0 0 auto;
-      min-width: auto;
-      padding: 7px 12px;
-      border-radius: 999px;
-      background: transparent;
-      color: #64748b;
-      font-size: 0.78rem;
-      font-weight: 500;
-      box-shadow: none;
-    }
+      .section-title {
+        font-size: 1.2rem;
+      }
 
-    .heatmap-tabs .tab-btn:hover {
-      background: #eef2ff;
-      color: #334155;
-    }
+      .chart-container {
+        padding: 16px 14px;
+      }
 
-    .heatmap-tabs .tab-btn.active {
-      background: #5b5ef7;
-      color: #ffffff;
-      box-shadow: none;
-    }
+      .tab-btn {
+        font-size: 0.76rem;
+      }
 
-    #heatmapChart {
-      min-height: 620px;
+      .botao-periodo {
+        display: flex;
+      }
+
+      /* Nome em cima, as quatro métricas embaixo */
+      .areas-cabecalho,
+      .area {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 3px 8px;
+        padding: 6px 4px;
+      }
+
+      .areas-cabecalho > span:first-child,
+      .areas-cabecalho > span:last-child {
+        display: none;
+      }
+
+      .area .nome {
+        grid-area: 1 / 1 / 2 / 5;
+        padding-right: 16px;
+        font-weight: 600;
+      }
+
+      .area .seta {
+        grid-area: 1 / 4;
+        justify-self: end;
+      }
+
+      .area .barra {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1px;
+        font-size: 0.76rem;
+      }
+
+      .area .barra i {
+        order: 2;
+        width: calc(100% * var(--t));
+        height: 7px;
+      }
+
+      .ordenar {
+        font-size: 0.7rem;
+      }
+
+      .quadros {
+        grid-template-columns: 1fr;
+      }
     }
   </style>
 </head>
@@ -350,370 +569,192 @@
 <body>
   <div class="container">
     <div class="dashboard-header">
-      <div class="row align-items-center">
-        <div class="col-lg-9">
-          <h1>UFF Research Dashboard</h1>
-          <div class="header-badge"><i class="fas fa-database me-2"></i>Fonte: Scopus / SciVal</div>
-        </div>
-      </div>
+      <h1>UFF Research Dashboard</h1>
+      <div class="header-badge"><i class="fas fa-database me-2"></i>Fonte: Scopus / SciVal</div>
     </div>
 
-    <!-- Indicadores principais -->
-    <div class="row mb-4">
+    <!-- Trajetória geral -->
+    <div class="row mb-2">
       <div class="col-12 mb-3">
-        <div class="section-header main-section">
-          <h2 class="section-title"><i class="fas fa-chart-line section-icon main-icon"></i>Trajetória Geral da UFF</h2>
+        <div class="section-header" style="--c: var(--publicacoes)">
+          <h2 class="section-title"><i class="fas fa-chart-line"></i>Trajetória geral da UFF</h2>
         </div>
       </div>
+
+      <!-- Os valores dos cards saem dos dados (ver preencherCards) -->
       <div class="col-md-6 col-lg-3 mb-3">
-        <div class="indicator-card card-1">
-          <div class="card-body text-center">
-            <div class="card-icon"><i class="fas fa-chart-line"></i></div>
-            <h5 class="card-title">FWCI (último ano)</h5>
-            <div class="indicator-value">0.70</div>
-            <p class="card-subtitle">UFF (2025)</p>
-          </div>
-        </div>
-      </div>
-      <div class="col-md-6 col-lg-3 mb-3">
-        <div class="indicator-card card-2">
+        <div class="indicator-card" style="--c: var(--publicacoes)">
           <div class="card-body text-center">
             <div class="card-icon"><i class="fas fa-book"></i></div>
-            <h5 class="card-title">Produção Científica</h5>
-            <div class="indicator-value">2591</div>
-            <p class="card-subtitle">UFF (2025)</p>
+            <h5 class="card-title">Produção científica</h5>
+            <div class="indicator-value" id="card-publicacoes"></div>
+            <p class="card-subtitle"><span class="ano-final"></span> | publicações</p>
           </div>
         </div>
       </div>
+
       <div class="col-md-6 col-lg-3 mb-3">
-        <div class="indicator-card card-3">
+        <div class="indicator-card" style="--c: var(--fwci)">
+          <div class="card-body text-center">
+            <div class="card-icon"><i class="fas fa-chart-line"></i></div>
+            <h5 class="card-title">FWCI</h5>
+            <div class="indicator-value" id="card-fwci"></div>
+            <p class="card-subtitle"><span class="ano-final"></span> | média mundial = 1</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-md-6 col-lg-3 mb-3">
+        <div class="indicator-card" style="--c: var(--porpub)">
           <div class="card-body text-center">
             <div class="card-icon"><i class="fas fa-quote-right"></i></div>
-            <h5 class="card-title">Citações / Pub.</h5>
-            <div class="indicator-value">1.2</div>
-            <p class="card-subtitle">UFF (2025)</p>
+            <h5 class="card-title">Citações por publicação</h5>
+            <div class="indicator-value" id="card-porpub"></div>
+            <p class="card-subtitle">publicações de <span class="ano-final"></span></p>
           </div>
         </div>
       </div>
+
       <div class="col-md-6 col-lg-3 mb-3">
-        <div class="indicator-card card-4">
+        <div class="indicator-card" style="--c: #0E7490">
           <div class="card-body text-center">
             <div class="card-icon"><i class="fas fa-layer-group"></i></div>
-            <h5 class="card-title">Áreas de Pesquisa</h5>
-            <div class="indicator-value">27</div>
-            <p class="card-subtitle">Na base Scopus/Scival</p>
+            <h5 class="card-title">Áreas de pesquisa</h5>
+            <div class="indicator-value" id="card-areas"></div>
+            <p class="card-subtitle">na base Scopus / SciVal</p>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Gráficos de trajetória geral -->
-    <div class="row mb-4">
-      <div class="col-lg-6 mb-3">
+    <div class="row mb-3">
+      <div class="col-lg-6 mb-4">
         <div class="chart-container">
-          <h4 class="chart-title">Evolução do FWCI</h4>
-          <div id="overallFwciChart"></div>
-        </div>
-      </div>
-      <div class="col-lg-6 mb-3">
-        <div class="chart-container">
-          <h4 class="chart-title">Evolução da Produção Científica</h4>
-          <div id="overallOutputChart"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Linha com dois gráficos: Citações por Publicação e Citações Totais -->
-    <div class="row mb-4">
-      <div class="col-lg-6 mb-3">
-        <div class="chart-container">
-          <h4 class="chart-title">Evolução das Citações por Publicação</h4>
-          <div id="overallCppChart"></div>
-        </div>
-      </div>
-      <div class="col-lg-6 mb-3">
-        <div class="chart-container">
-          <h4 class="chart-title">Evolução das Citações Totais</h4>
-          <div id="overallCitationsChart"></div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SEÇÃO EXPLORADOR DE ÁREAS DE PESQUISA -->
-    <div class="row mb-4">
-      <div class="col-12 mb-3">
-        <div class="section-header analysis-section">
-          <h2 class="section-title"><i class="fas fa-microscope section-icon analysis-icon"></i>Áreas de Pesquisa</h2>
-        </div>
-      </div>
-    </div>
-
-    <!-- Gráfico de áreas empilhadas -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="chart-container">
-          <h4 class="chart-title">Evolução da Composição da Pesquisa por Área</h4>
-          <div class="chart-tabs mb-3" id="stackedMetricTabs">
-            <button class="tab-btn active" onclick="changeStackedMetric('Scholarly.Output', this)">Produção
-              Científica</button>
-            <button class="tab-btn" onclick="changeStackedMetric('Citations', this)">Citações</button>
-            <button class="tab-btn" onclick="changeStackedMetric('Citations.per.Publication', this)">Citações /
-              Pub.</button>
-            <button class="tab-btn" onclick="changeStackedMetric('Field.weighted.Citation.Impact', this)">FWCI</button>
-          </div>
-          <div class="filter-row mb-3">
-            <label for="othersCount" class="fw-semibold">Agrupar quantas áreas em “Outros”?</label>
-            <input
-              id="othersCount"
-              type="number"
-              class="filter-select"
-              min="1"
-              max="26"
-              value="15"
-              style="max-width: 160px;"
-              oninput="renderStackedArea(currentStackedMetric)"
-            />
-          </div>
-          <div id="stackedAreaChart"></div>
-          <div class="chart-notes">
-            <i class="fas fa-chart-area me-1"></i>Participação percentual de cada área na métrica selecionada ao longo do
-            tempo, com as N menores áreas agrupadas em “Outros”.
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <script>
-      // Função para renderizar o gráfico de áreas empilhadas (percentual por ano)
-      function renderStackedArea(metric) {
-        const years = dashboardData.years;
-        const subjects = dashboardData.subjects;
-        const metricData = dashboardData.areaSeries[metric];
-
-        const traces = [];
-        const colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#d62728', '#9467bd', '#8c564b', '#e377c2', '#7f7f7f', '#bcbd22', '#17becf', '#f4a261', '#e9c46a', '#2a9d8f', '#e76f51', '#d4a373', '#6c91b2', '#9c89b8', '#f0a3c2', '#b8b5e0', '#ffb3ba', '#c5e0b4', '#ffcc99', '#b5e3d5', '#f9c74f', '#f9844a', '#f94144', '#577590'];
-
-        const othersInput = document.getElementById('othersCount');
-        const othersCountRaw = othersInput ? parseInt(othersInput.value, 10) : 15;
-        const othersCount = Math.max(1, Math.min(subjects.length - 1, isNaN(othersCountRaw) ? 15 : othersCountRaw));
-
-        const lastYearIdx = years.length - 1;
-
-        const rankedSubjects = [...subjects]
-          .map(subject => ({
-            subject,
-            values: metricData[subject] || new Array(years.length).fill(null),
-            lastValue: metricData[subject]?.[lastYearIdx] ?? 0
-          }))
-          .sort((a, b) => a.lastValue - b.lastValue);
-
-        const othersSubjects = rankedSubjects.slice(0, othersCount);
-        const keptSubjects = rankedSubjects.slice(othersCount);
-
-        const othersValues = years.map((_, idx) =>
-          othersSubjects.reduce((sum, item) => sum + (Number(item.values[idx]) || 0), 0)
-        );
-
-        traces.push({
-          x: years,
-          y: othersValues,
-          name: 'Outros',
-          type: 'scatter',
-          mode: 'lines',
-          fill: 'tonexty',
-          stackgroup: 'one',
-          groupnorm: 'percent',
-          line: {
-            width: 0.5,
-            color: '#6b7280'
-          },
-          hoverinfo: 'x+y+name',
-          hovertemplate: '<b>%{fullData.name}</b><br>Ano: %{x}<br>' + dashboardData.metricLabels[metric] + ': %{y:,.1f}%<extra></extra>'
-        });
-
-        keptSubjects
-          .sort((a, b) => a.lastValue - b.lastValue)
-          .forEach((item, idx) => {
-            traces.push({
-              x: years,
-              y: item.values,
-              name: abbreviate(item.subject),
-              type: 'scatter',
-              mode: 'lines',
-              fill: 'tonexty',
-              stackgroup: 'one',
-              groupnorm: 'percent',
-              line: {
-                width: 0.5,
-                color: colors[idx % colors.length]
-              },
-              hoverinfo: 'x+y+name',
-              hovertemplate: '<b>%{fullData.name}</b><br>Ano: %{x}<br>' + dashboardData.metricLabels[metric] + ': %{y:,.1f}%<extra></extra>'
-            });
-          });
-
-        const layout = {
-          paper_bgcolor: 'rgba(0,0,0,0)',
-          plot_bgcolor: 'rgba(0,0,0,0)',
-          font: { family: 'Inter, sans-serif', color: '#1f2937' },
-          margin: { t: 30, r: 20, b: 60, l: 70 },
-          xaxis: {
-            title: 'Ano',
-            tickvals: years,
-            tickformat: 'd',
-            fixedrange: true,
-            gridcolor: 'rgba(0,0,0,0.04)',
-            showgrid: true,
-            showline: true,
-            linecolor: 'rgba(0,0,0,0.12)',
-            linewidth: 1
-          },
-          yaxis: {
-            title: 'Participação (%)',
-            tickformat: '.0f',
-            range: [0, 100],
-            fixedrange: true,
-            gridcolor: 'rgba(0,0,0,0.04)',
-            showgrid: true,
-            showline: true,
-            linecolor: 'rgba(0,0,0,0.12)',
-            linewidth: 1
-          },
-          legend: {
-            orientation: 'v',
-            y: 1,
-            x: 1,
-            xanchor: 'left',
-            yanchor: 'top',
-            bgcolor: 'rgba(255,255,255,0.8)',
-            bordercolor: 'rgba(0,0,0,0.1)',
-            borderwidth: 1,
-            font: { size: 9 }
-          },
-          hovermode: 'closest'
-        };
-
-        Plotly.newPlot('stackedAreaChart', traces, layout, chartConfig);
-      }
-
-      // Variável global para a métrica atual do gráfico de áreas
-      let currentStackedMetric = 'Scholarly.Output';
-
-      // Função chamada pelos botões de métrica
-      function changeStackedMetric(metric, btn) {
-        currentStackedMetric = metric;
-        // Atualiza a classe active nos botões
-        const container = document.getElementById('stackedMetricTabs');
-        if (container) {
-          container.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-          btn.classList.add('active');
-        }
-        renderStackedArea(metric);
-      }
-      document.addEventListener('DOMContentLoaded', function () {
-        // Verifica se o elemento existe para evitar erro caso o gráfico não tenha sido inserido
-        if (document.getElementById('stackedAreaChart')) {
-          renderStackedArea(currentStackedMetric);
-        }
-      });
-    </script>
-
-
-
-<!-- 1. Heatmap (full row)
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="chart-container">
-          <h4 class="chart-title">Mapa de calor</h4>
-          <div class="chart-tabs mb-3" id="heatMetricTabs">
-            <button class="tab-btn active" onclick="changeHeatMetric('Scholarly.Output', this)">Produção
-              Científica</button>
-            <button class="tab-btn" onclick="changeHeatMetric('Citations', this)">Citações</button>
-            <button class="tab-btn" onclick="changeHeatMetric('Citations.per.Publication', this)">Citações /
-              Pub.</button>
-            <button class="tab-btn" onclick="changeHeatMetric('Field.weighted.Citation.Impact', this)">FWCI</button>
-          </div>
-          <div id="heatmapChart"></div>
-        </div>
-      </div>
-    </div> -->
-
-    <!-- 1. Heatmap (full row) -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="chart-container">
-          <div class="heatmap-header">
-            <h4 class="heatmap-title">Mapa de Calor</h4>
-            <div class="chart-tabs heatmap-tabs" id="heatMetricTabs">
-              <button class="tab-btn active" onclick="changeHeatMetric('Scholarly.Output', this)">Produção
-                Científica</button>
-              <button class="tab-btn" onclick="changeHeatMetric('Citations', this)">Citações</button>
-              <button class="tab-btn" onclick="changeHeatMetric('Citations.per.Publication', this)">Citações por
-                Publicação</button>
-              <button class="tab-btn" onclick="changeHeatMetric('Field.weighted.Citation.Impact', this)">FWCI</button>
+          <div class="chart-head">
+            <h4 class="chart-title">Publicações por ano</h4>
+            <div class="legenda">
+              <span style="--c: var(--publicacoes)"><i class="quadrado"></i>UFF</span>
+              <span style="--c: #475569"><i></i>Brasil</span>
             </div>
           </div>
-          <div id="heatmapChart"></div>
+          <div id="geral-publicacoes"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-6 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">Citações por ano de publicação</h4>
+            <div class="legenda">
+              <span style="--c: var(--citacoes)"><i class="quadrado"></i>UFF</span>
+              <span style="--c: #475569"><i></i>Brasil</span>
+            </div>
+          </div>
+          <div id="geral-citacoes"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">FWCI</h4>
+          </div>
+          <div id="geral-fwci"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">Citações por publicação</h4>
+          </div>
+          <div id="geral-porpub"></div>
+        </div>
+      </div>
+
+      <div class="col-lg-4 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">UFF no Brasil (%)</h4>
+            <div class="legenda">
+              <span style="--c: var(--publicacoes)"><i></i>Publicações</span>
+              <span style="--c: var(--citacoes)"><i></i>Citações</span>
+            </div>
+          </div>
+          <div id="geral-brasil"></div>
         </div>
       </div>
     </div>
 
-    <!-- 2. Evolução das 3 principais áreas -->
-    <div class="row mb-4">
-      <div class="col-12">
-        <div class="chart-container">
-          <h4 class="chart-title"><i class="fas fa-chart-line me-2"></i>Evolução das 3 principais áreas da UFF</h4>
-          <div id="top3TrendChart"></div>
-          <div class="chart-notes"><i class="fas fa-chart-simple me-1"></i>As 3 áreas com maior produção em 2025</div>
+    <!-- Áreas: a lista à esquerda escolhe a área mostrada à direita -->
+    <div class="row mb-3">
+      <div class="col-12 mb-3">
+        <div class="section-header" style="--c: #0E7490">
+          <h2 class="section-title"><i class="fas fa-microscope"></i>Áreas de pesquisa</h2>
         </div>
       </div>
-    </div>
 
-    <!-- 3. Linha dupla: Evolução por área + Ranking -->
-    <div class="row mb-4">
-      <div class="col-lg-6 mb-3">
+      <div class="col-lg-7 mb-4">
         <div class="chart-container">
-          <h4 class="chart-title">Evolução por área</h4>
-          <div class="chart-tabs mb-3" id="areaMetricTabs">
-            <button class="tab-btn active" onclick="changeAreaMetric('Scholarly.Output', this)">Produção
-              Científica</button>
-            <button class="tab-btn" onclick="changeAreaMetric('Citations', this)">Citações</button>
-            <button class="tab-btn" onclick="changeAreaMetric('Citations.per.Publication', this)">Citações /
-              Pub.</button>
-            <button class="tab-btn" onclick="changeAreaMetric('Field.weighted.Citation.Impact', this)">FWCI</button>
+          <div class="chart-head">
+            <h4 class="chart-title">Áreas em <span class="ano-final"></span></h4>
           </div>
-          <div class="filter-row">
-            <label for="areaSelect" class="fw-semibold">Selecione a área:</label>
-            <select id="areaSelect" class="filter-select" onchange="renderAreaChart()"></select>
-          </div>
-          <div id="areaTrendChart"></div>
+          <div class="areas-cabecalho" id="areas-cabecalho"></div>
+          <div id="areas-lista"></div>
         </div>
       </div>
-      <div class="col-lg-6 mb-3">
-        <div class="chart-container">
-          <h4 class="chart-title">Ranking das áreas (2025)</h4>
-          <div class="chart-tabs mb-3" id="rankingMetricTabs">
-            <button class="tab-btn score-tab active" onclick="changeRankingMetric('Scholarly.Output', this)">Produção
-              Científica</button>
-            <button class="tab-btn score-tab" onclick="changeRankingMetric('Citations', this)">Citações</button>
-            <button class="tab-btn score-tab" onclick="changeRankingMetric('Citations.per.Publication', this)">Citações
-              / Pub.</button>
-            <button class="tab-btn score-tab"
-              onclick="changeRankingMetric('Field.weighted.Citation.Impact', this)">FWCI</button>
-          </div>
-          <div id="rankingChart"></div>
-          <div id="rankingInsight" class="insight-box mt-3"></div>
-        </div>
-      </div>
-    </div>
 
-    <!-- Gráfico de dispersão - Relação Produção vs Impacto (2025) -->
-    <div class="row mb-4">
-      <div class="col-12">
+      <div class="col-lg-5 mb-4" id="detalhe-area">
         <div class="chart-container">
-          <h4 class="chart-title"><i class="fas fa-chart-scatter me-2"></i>Relação entre Produção Científica e Impacto
-            (FWCI) em 2025</h4>
-          <div id="scatterChart"></div>
+          <div class="chart-head">
+            <h4 class="chart-title">Evolução por área</h4>
+            <select class="seletor" id="seletor-area" aria-label="Escolha a área"></select>
+          </div>
+          <div class="quadros" id="quadros-area"></div>
+          <div class="subareas-cabecalho">
+            <span>Principais subáreas em <span class="ano-final"></span></span><span>Publicações</span><span>FWCI</span>
+          </div>
+          <div id="subareas" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="col-12 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">Composição da pesquisa por área</h4>
+          </div>
+          <div class="chart-tabs" id="abas-composicao"></div>
+          <div class="row g-3">
+            <div class="col-lg-9">
+              <div id="composicao"></div>
+            </div>
+            <div class="col-lg-3">
+              <div class="composicao-legenda" id="composicao-legenda"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-12 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">Mapa de calor por área e ano</h4>
+          </div>
+          <div class="chart-tabs" id="abas-calor"></div>
+          <div id="calor"></div>
+        </div>
+      </div>
+
+      <div class="col-12 mb-4">
+        <div class="chart-container">
+          <div class="chart-head">
+            <h4 class="chart-title">Produção e impacto por área em <span class="ano-final"></span></h4>
+            <div class="legenda">
+              <span style="--c: var(--fwci)"><i class="ponto"></i>Acima da média mundial</span>
+              <span style="--c: #9CA3AF"><i class="ponto"></i>Abaixo da média mundial</span>
+            </div>
+          </div>
+          <div id="dispersao"></div>
         </div>
       </div>
     </div>
@@ -722,610 +763,776 @@
       <p class="mb-2"><i class="fas fa-database me-1"></i>Fonte: Scopus / SciVal</p>
       <p class="mb-0">
         <i class="fa-solid fa-arrow-trend-up me-1"></i>
-        <a href="https://www.uff.br/proplan/uff-em-numeros/" target="_blank" style="text-decoration: none;">Desenvolvido
-          pela PGI/PLAN - UFF</a>
+        <a href="https://www.uff.br/proplan/uff-em-numeros/" target="_blank">Desenvolvido pela PGI/PLAN - UFF</a>
       </p>
     </div>
   </div>
 
   <script>
-    // ===================== DADOS COMPLETOS =====================
-    const dashboardData = {
-      "years": [1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
-      "subjects": ["Agricultural and Biol.", "Arts and Humanities", "Biochemistry, Genetics and Molecular Biology", "Business, Management and Accounting", "Chemical Engineering", "Chemistry", "Computer Science", "Decision Sciences", "Dentistry", "Earth and Planetary Sciences", "Economics, Econometrics and Finance", "Energy", "Engineering", "Environmental Science", "Health Professions", "Immunology and Microbiology", "Materials Science", "Mathematics", "Medicine", "Multidisciplinary", "Neuroscience", "Nursing", "Pharmacology, Toxicology and Pharmaceutics", "Physics and Astronomy", "Psychology", "Social Sciences", "Veterinary"],
-      "metricLabels": { "Scholarly.Output": "Produção Científica", "Citations": "Citações", "Citations.per.Publication": "Citações por Publicação", "Field.weighted.Citation.Impact": "FWCI" },
-      "areaSeries": {
-        "Scholarly.Output": {
-          "Agricultural and Biol.": [5.0, 14.0, 11.0, 14.0, 11.0, 15.0, 14.0, 16.0, 24.0, 25.0, 41.0, 59.0, 53.0, 72.0, 76.0, 69.0, 101.0, 98.0, 141.0, 154.0, 182.0, 196.0, 225.0, 260.0, 276.0, 300.0, 255.0, 271.0, 300.0, 317.0],
-          "Arts and Humanities": [4.0, 3.0, 1.0, 1.0, 2.0, 3.0, 4.0, 8.0, 6.0, 13.0, 10.0, 17.0, 15.0, 24.0, 25.0, 29.0, 46.0, 50.0, 64.0, 51.0, 79.0, 89.0, 118.0, 121.0, 133.0, 169.0, 152.0, 157.0, 134.0, 138.0],
-          "Biochemistry, Genetics and Molecular Biology": [16.0, 17.0, 30.0, 20.0, 27.0, 20.0, 30.0, 20.0, 37.0, 39.0, 35.0, 59.0, 58.0, 69.0, 60.0, 66.0, 98.0, 94.0, 103.0, 119.0, 117.0, 119.0, 139.0, 141.0, 190.0, 227.0, 189.0, 175.0, 191.0, 230.0],
-          "Business, Management and Accounting": [1.0, null, null, 2.0, null, null, 2.0, 3.0, 4.0, 4.0, 5.0, 6.0, 9.0, 8.0, 20.0, 17.0, 29.0, 35.0, 23.0, 39.0, 64.0, 78.0, 50.0, 69.0, 99.0, 92.0, 105.0, 99.0, 81.0, 110.0],
-          "Chemical Engineering": [8.0, 4.0, 6.0, 2.0, 12.0, 10.0, 8.0, 10.0, 13.0, 14.0, 11.0, 23.0, 22.0, 26.0, 32.0, 32.0, 30.0, 41.0, 59.0, 56.0, 50.0, 67.0, 58.0, 70.0, 100.0, 92.0, 93.0, 99.0, 120.0, 140.0],
-          "Chemistry": [27.0, 19.0, 34.0, 35.0, 43.0, 45.0, 52.0, 30.0, 49.0, 51.0, 78.0, 78.0, 78.0, 80.0, 78.0, 111.0, 120.0, 135.0, 120.0, 161.0, 156.0, 156.0, 150.0, 166.0, 195.0, 203.0, 200.0, 179.0, 210.0, 247.0],
-          "Computer Science": [4.0, 16.0, 33.0, 31.0, 22.0, 27.0, 20.0, 18.0, 30.0, 25.0, 40.0, 59.0, 85.0, 113.0, 103.0, 123.0, 138.0, 163.0, 166.0, 181.0, 176.0, 189.0, 226.0, 269.0, 307.0, 319.0, 322.0, 354.0, 315.0, 309.0],
-          "Decision Sciences": [1.0, null, 2.0, 2.0, null, null, 1.0, 3.0, 2.0, 4.0, 10.0, 11.0, 13.0, 21.0, 18.0, 28.0, 29.0, 26.0, 22.0, 32.0, 51.0, 66.0, 34.0, 66.0, 83.0, 84.0, 88.0, 64.0, 75.0, 60.0],
-          "Dentistry": [2.0, 1.0, 2.0, 3.0, 5.0, 8.0, 5.0, 6.0, 10.0, 6.0, 14.0, 13.0, 26.0, 30.0, 36.0, 53.0, 51.0, 58.0, 59.0, 74.0, 73.0, 88.0, 98.0, 77.0, 77.0, 93.0, 74.0, 69.0, 62.0, 77.0],
-          "Earth and Planetary Sciences": [10.0, 13.0, 2.0, 9.0, 16.0, 11.0, 10.0, 11.0, 20.0, 19.0, 16.0, 37.0, 26.0, 33.0, 50.0, 49.0, 68.0, 68.0, 101.0, 67.0, 97.0, 94.0, 113.0, 136.0, 139.0, 175.0, 145.0, 147.0, 153.0, 174.0],
-          "Economics, Econometrics and Finance": [2.0, 1.0, 1.0, 1.0, 2.0, 2.0, 2.0, 2.0, 4.0, null, 1.0, 11.0, 12.0, 16.0, 10.0, 19.0, 27.0, 37.0, 27.0, 35.0, 46.0, 31.0, 40.0, 35.0, 57.0, 49.0, 72.0, 67.0, 48.0, 71.0],
-          "Energy": [4.0, 6.0, 6.0, 7.0, 6.0, 15.0, 5.0, 13.0, 11.0, 6.0, 6.0, 19.0, 20.0, 34.0, 23.0, 30.0, 21.0, 27.0, 29.0, 32.0, 30.0, 77.0, 112.0, 83.0, 86.0, 79.0, 67.0, 94.0, 84.0, 111.0],
-          "Engineering": [25.0, 36.0, 38.0, 36.0, 43.0, 47.0, 35.0, 40.0, 60.0, 64.0, 70.0, 75.0, 105.0, 121.0, 140.0, 128.0, 175.0, 167.0, 188.0, 199.0, 204.0, 260.0, 298.0, 266.0, 318.0, 320.0, 325.0, 329.0, 334.0, 339.0],
-          "Environmental Science": [7.0, 11.0, 7.0, 15.0, 15.0, 12.0, 15.0, 12.0, 16.0, 18.0, 30.0, 34.0, 36.0, 36.0, 37.0, 56.0, 59.0, 57.0, 63.0, 72.0, 107.0, 107.0, 139.0, 156.0, 212.0, 255.0, 190.0, 189.0, 197.0, 202.0],
-          "Health Professions": [1.0, 3.0, 1.0, null, 1.0, 1.0, 4.0, 1.0, 3.0, 2.0, 3.0, 6.0, 9.0, 9.0, 8.0, 15.0, 12.0, 10.0, 14.0, 18.0, 14.0, 17.0, 21.0, 15.0, 23.0, 33.0, 23.0, 26.0, 29.0, 33.0],
-          "Immunology and Microbiology": [13.0, 12.0, 17.0, 18.0, 15.0, 16.0, 17.0, 21.0, 18.0, 22.0, 17.0, 34.0, 30.0, 38.0, 40.0, 37.0, 39.0, 47.0, 59.0, 56.0, 50.0, 69.0, 72.0, 93.0, 103.0, 110.0, 110.0, 117.0, 107.0, 109.0],
-          "Materials Science": [34.0, 36.0, 49.0, 45.0, 58.0, 62.0, 53.0, 59.0, 70.0, 58.0, 69.0, 89.0, 106.0, 97.0, 86.0, 103.0, 141.0, 134.0, 147.0, 135.0, 163.0, 178.0, 156.0, 187.0, 181.0, 187.0, 157.0, 173.0, 161.0, 195.0],
-          "Mathematics": [23.0, 28.0, 53.0, 36.0, 28.0, 53.0, 38.0, 41.0, 62.0, 54.0, 56.0, 59.0, 78.0, 91.0, 89.0, 113.0, 100.0, 139.0, 110.0, 141.0, 145.0, 163.0, 182.0, 199.0, 205.0, 226.0, 228.0, 221.0, 172.0, 188.0],
-          "Medicine": [62.0, 47.0, 57.0, 47.0, 46.0, 62.0, 52.0, 93.0, 95.0, 95.0, 132.0, 169.0, 207.0, 273.0, 301.0, 335.0, 341.0, 325.0, 340.0, 365.0, 413.0, 373.0, 439.0, 422.0, 498.0, 660.0, 521.0, 522.0, 477.0, 569.0],
-          "Multidisciplinary": [3.0, 1.0, 2.0, 6.0, 5.0, 5.0, 7.0, 1.0, 4.0, 7.0, 7.0, 8.0, 12.0, 10.0, 11.0, 24.0, 20.0, 32.0, 21.0, 46.0, 30.0, 37.0, 42.0, 36.0, 43.0, 45.0, 77.0, 51.0, 87.0, 52.0],
-          "Neuroscience": [9.0, 7.0, 15.0, 9.0, 15.0, 12.0, 16.0, 23.0, 22.0, 25.0, 23.0, 40.0, 43.0, 58.0, 56.0, 41.0, 31.0, 36.0, 36.0, 43.0, 44.0, 43.0, 47.0, 39.0, 46.0, 80.0, 49.0, 46.0, 37.0, 60.0],
-          "Nursing": [null, null, null, 2.0, 2.0, 2.0, 4.0, 5.0, 12.0, 13.0, 14.0, 20.0, 23.0, 27.0, 39.0, 41.0, 69.0, 94.0, 71.0, 84.0, 81.0, 73.0, 80.0, 65.0, 92.0, 111.0, 100.0, 91.0, 95.0, 85.0],
-          "Pharmacology, Toxicology and Pharmaceutics": [10.0, 10.0, 12.0, 10.0, 9.0, 8.0, 13.0, 11.0, 25.0, 17.0, 26.0, 40.0, 38.0, 31.0, 33.0, 43.0, 53.0, 48.0, 54.0, 53.0, 53.0, 61.0, 64.0, 54.0, 79.0, 96.0, 87.0, 92.0, 77.0, 88.0],
-          "Physics and Astronomy": [88.0, 93.0, 118.0, 114.0, 109.0, 131.0, 115.0, 102.0, 138.0, 136.0, 134.0, 166.0, 153.0, 151.0, 151.0, 204.0, 205.0, 247.0, 240.0, 235.0, 249.0, 271.0, 229.0, 227.0, 273.0, 279.0, 240.0, 239.0, 253.0, 262.0],
-          "Psychology": [null, null, null, 1.0, null, 1.0, 4.0, 1.0, 5.0, 5.0, 8.0, 9.0, 16.0, 13.0, 13.0, 25.0, 21.0, 23.0, 36.0, 28.0, 31.0, 23.0, 37.0, 27.0, 30.0, 31.0, 42.0, 29.0, 27.0, 41.0],
-          "Social Sciences": [6.0, 1.0, 4.0, 4.0, 8.0, 3.0, 3.0, 7.0, 10.0, 9.0, 14.0, 39.0, 39.0, 39.0, 56.0, 75.0, 102.0, 109.0, 135.0, 134.0, 161.0, 184.0, 275.0, 261.0, 312.0, 355.0, 307.0, 345.0, 323.0, 340.0],
-          "Veterinary": [3.0, 5.0, 4.0, 6.0, 4.0, 1.0, 9.0, 8.0, 9.0, 11.0, 15.0, 26.0, 28.0, 36.0, 43.0, 44.0, 68.0, 68.0, 69.0, 45.0, 60.0, 89.0, 82.0, 81.0, 76.0, 77.0, 64.0, 66.0, 65.0, 69.0]
+    // Último ano mostrado na página. Os dados já trazem 2026, mas o ano está incompleto na extração
+    // do SciVal; quando fechar, atualize os números e troque aqui.
+    const ANO_FINAL = 2025;
+
+    // Dados do SciVal. Cada lista segue a ordem de anos; null = sem publicação ou sem dado.
+    const dados = {
+      anos: [1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026],
+
+      // UFF e Brasil. Os totais de citações e os do Brasil não constam dos arquivos por área (vêm da versão anterior).
+      geral: {
+        publicacoes: [232, 237, 284, 274, 290, 320, 322, 354, 453, 455, 565, 716, 826, 973, 1047, 1250, 1382, 1538, 1554, 1660, 1809, 1928, 2117, 2150, 2531, 2790, 2505, 2464, 2442, 2591, 489],
+        fwci: [0.67, 0.68, 0.62, 0.78, 0.75, 0.71, 0.79, 0.6, 0.68, 0.81, 0.72, 0.76, 0.81, 0.73, 0.76, 0.75, 0.74, 0.72, 0.78, 0.85, 0.82, 0.86, 0.83, 0.79, 0.84, 0.97, 0.78, 0.74, 0.75, 0.7, 0.8],
+        porpub: [15.1, 18.9, 16.5, 22.1, 22.6, 21.5, 24.5, 19.3, 23.7, 25.8, 25.6, 22.7, 29.7, 20.2, 17.9, 18.4, 18.7, 17.6, 18.5, 19.7, 17.8, 19.7, 17.7, 15.9, 15.3, 14, 8.9, 6.1, 3.5, 1.2, 0.1],
+        citacoes: [3502, 4471, 4683, 6046, 6548, 6873, 7880, 6829, 10721, 11743, 14450, 16254, 24546, 19690, 18752, 23011, 25817, 27055, 28805, 32733, 32116, 37982, 37399, 34232, 38667, 38929, 22335, 15120, 8534, 2988, null],
+        publicacoesBrasil: [9420, 11205, 12638, 13457, 15095, 16335, 19029, 21396, 24292, 27574, 34845, 38476, 43743, 47527, 51667, 55829, 61810, 65105, 68612, 72005, 76664, 81778, 87431, 92849, 100426, 106047, 98393, 92940, 95582, 99715, null],
+        citacoesBrasil: [213735, 254106, 329736, 362781, 476734, 467692, 583956, 636900, 742279, 852331, 934488, 1031359, 1163929, 1193914, 1237033, 1313187, 1391709, 1475787, 1501888, 1661893, 1763497, 1804600, 1802213, 1682247, 1801446, 1488064, 1020922, 672542, 409283, 129836, null]
+      },
+
+      // Por área
+      areas: {
+        "Agricultural and Biological Sciences": {
+          publicacoes: [5, 14, 11, 14, 11, 15, 14, 16, 24, 25, 41, 59, 53, 72, 76, 69, 101, 98, 141, 154, 182, 196, 225, 260, 276, 300, 255, 271, 300, 317, 72],
+          citacoes: [567, 722, 277, 350, 317, 608, 956, 700, 1132, 1342, 1481, 1759, 2308, 2473, 1713, 1643, 2430, 2920, 3555, 3891, 5370, 5239, 6659, 7047, 7173, 5492, 3482, 2400, 1437, 425, 5],
+          porpub: [113.4, 51.6, 25.2, 25, 28.8, 40.5, 68.3, 43.8, 47.2, 53.7, 36.1, 29.8, 43.5, 34.3, 22.5, 23.8, 24.1, 29.8, 25.2, 25.3, 29.5, 26.7, 29.6, 27.1, 26, 18.3, 13.7, 8.9, 4.8, 1.3, 0.1],
+          fwci: [2.74, 0.81, 0.65, 0.71, 0.58, 0.94, 0.81, 1.27, 0.6, 0.77, 0.72, 1.51, 1.21, 1.02, 0.74, 0.65, 0.9, 1.07, 0.87, 1, 1.1, 1.08, 1.37, 1.2, 1.28, 1.09, 1.05, 0.86, 0.87, 0.8, 0.8]
         },
-        "Citations": {
-          "Agricultural and Biol.": [567, 722, 277, 350, 317, 608, 956, 700, 1132, 1342, 1481, 1759, 2308, 2473, 1713, 1643, 2430, 2920, 3555, 3891, 5370, 5239, 6659, 7047, 7173, 5492, 3482, 2400, 1437, 425],
-          "Arts and Humanities": [53, 170, 8, 5, 23, 111, 44, 19, 63, 108, 24, 126, 100, 246, 146, 59, 122, 653, 146, 491, 363, 427, 595, 480, 370, 592, 224, 169, 86, 36],
-          "Biochemistry, Genetics and Molecular Biology": [183, 308, 601, 489, 815, 472, 1081, 781, 1191, 1312, 1246, 2351, 1755, 2504, 1763, 2032, 3526, 3297, 3440, 3500, 3132, 3841, 3533, 3569, 4142, 4451, 2775, 1244, 840, 448],
-          "Business, Management and Accounting": [2, null, null, 32, null, null, 1, 4, 96, 255, 25, 228, 53, 120, 200, 119, 336, 175, 287, 436, 448, 1456, 2198, 2070, 1631, 1484, 722, 526, 284, 89],
-          "Chemical Engineering": [252, 134, 197, 51, 372, 280, 229, 431, 202, 825, 140, 703, 662, 665, 509, 1228, 990, 652, 1797, 1281, 1678, 1459, 2250, 2569, 2483, 2275, 1161, 896, 594, 240],
-          "Chemistry": [454, 269, 582, 796, 1386, 1304, 974, 977, 1111, 1444, 2139, 2002, 7688, 2485, 1831, 2890, 3184, 2998, 3438, 3744, 3506, 3652, 3850, 4283, 3998, 3626, 2189, 1403, 976, 385],
-          "Computer Science": [56, 95, 420, 187, 259, 244, 351, 411, 445, 290, 1225, 772, 1349, 1391, 1438, 1208, 1356, 2624, 1984, 2490, 1966, 3306, 3287, 3526, 3212, 4510, 2720, 1896, 1132, 241],
-          "Decision Sciences": [38, null, 3, 11, null, null, 0, 298, 55, 253, 200, 295, 217, 917, 779, 431, 791, 964, 265, 473, 554, 1324, 905, 917, 847, 732, 588, 306, 233, 42],
-          "Dentistry": [70, 1, 94, 65, 222, 198, 148, 132, 385, 44, 591, 403, 1023, 815, 834, 1385, 1430, 1280, 1487, 2702, 1708, 2512, 1841, 1818, 1661, 1301, 779, 608, 221, 121],
-          "Earth and Planetary Sciences": [616, 1330, 25, 254, 291, 596, 363, 338, 525, 788, 762, 729, 628, 831, 1333, 1272, 2658, 1708, 2781, 1829, 2093, 5541, 2614, 2830, 2635, 2966, 1476, 866, 603, 299],
-          "Economics, Econometrics and Finance": [10, 2, 0, 0, 10, 12, 1, 4, 54, null, 2, 133, 39, 237, 198, 96, 448, 308, 278, 542, 742, 299, 690, 439, 435, 618, 350, 167, 227, 116],
-          "Energy": [62, 19, 210, 31, 88, 297, 47, 273, 61, 113, 439, 259, 526, 760, 300, 361, 414, 658, 740, 443, 707, 2593, 3440, 1729, 1852, 1358, 1094, 704, 478, 164],
-          "Engineering": [195, 339, 592, 278, 661, 837, 781, 503, 663, 1019, 1558, 1307, 2098, 2113, 1698, 2587, 2758, 2409, 2276, 2842, 2941, 4279, 4911, 4155, 4617, 5142, 3312, 2651, 1563, 401],
-          "Environmental Science": [133, 466, 370, 1100, 1023, 332, 693, 549, 534, 1027, 1538, 1263, 1490, 1460, 656, 1499, 1580, 1425, 1382, 1633, 2588, 3508, 5274, 4722, 4749, 5738, 2938, 1580, 1006, 310],
-          "Health Professions": [0, 115, 34, null, 45, 14, 43, 52, 61, 99, 28, 132, 52, 102, 56, 154, 93, 124, 193, 384, 209, 136, 196, 106, 442, 224, 220, 127, 80, 64],
-          "Immunology and Microbiology": [307, 263, 517, 511, 310, 723, 438, 523, 522, 744, 448, 823, 939, 1306, 1085, 1194, 934, 1250, 1662, 1622, 1401, 1605, 1032, 1862, 2165, 2298, 1472, 596, 430, 147],
-          "Materials Science": [547, 633, 884, 861, 1022, 1034, 1006, 856, 1182, 1220, 1733, 1879, 2373, 1895, 1980, 3006, 2580, 2922, 2374, 2737, 2442, 2680, 2473, 3627, 3043, 3369, 1764, 1405, 829, 329],
-          "Mathematics": [409, 205, 604, 472, 546, 457, 864, 659, 848, 756, 1601, 882, 1072, 1361, 1797, 1381, 1464, 2478, 1109, 1425, 1446, 2321, 1817, 1667, 2300, 1680, 1279, 1043, 515, 154],
-          "Medicine": [390, 586, 713, 1363, 808, 1597, 1286, 1811, 2118, 3198, 2765, 3445, 4972, 4800, 5224, 6068, 6342, 6296, 6593, 9001, 8036, 7186, 8074, 5950, 6991, 9243, 5283, 3275, 1481, 565],
-          "Multidisciplinary": [5, 0, 13, 49, 37, 85, 262, 0, 92, 70, 69, 1093, 173, 233, 56, 908, 856, 649, 1202, 2008, 1944, 1836, 1240, 1091, 1596, 924, 324, 843, 329, 48],
-          "Neuroscience": [86, 253, 313, 294, 216, 348, 267, 653, 755, 926, 675, 823, 894, 1125, 1318, 878, 550, 579, 863, 836, 1040, 889, 1083, 821, 1366, 1596, 478, 300, 166, 151],
-          "Nursing": [null, null, null, 159, 13, 35, 89, 29, 45, 5, 70, 144, 614, 123, 410, 400, 641, 500, 562, 706, 670, 958, 1572, 616, 878, 831, 677, 322, 198, 62],
-          "Pharmacology, Toxicology and Pharmaceutics": [97, 229, 360, 214, 385, 268, 349, 474, 1204, 676, 1531, 1281, 1252, 1618, 1236, 1248, 1432, 1255, 1338, 1178, 1115, 1668, 1402, 811, 1174, 2134, 864, 585, 329, 128],
-          "Physics and Astronomy": [1376, 1002, 1675, 2209, 1954, 1927, 2401, 1573, 3564, 3075, 3475, 3309, 4115, 3662, 3131, 5079, 4640, 4961, 4969, 6129, 4239, 8279, 4893, 3884, 5166, 4308, 2541, 1821, 1184, 406],
-          "Psychology": [null, null, null, 3, null, 17, 60, 2, 143, 747, 141, 419, 276, 271, 266, 366, 1065, 589, 184, 569, 277, 392, 313, 197, 83, 524, 187, 131, 32, 20],
-          "Social Sciences": [75, 9, 132, 78, 40, 105, 6, 133, 152, 102, 116, 500, 397, 343, 703, 707, 1423, 972, 955, 973, 1383, 1152, 2035, 1881, 1938, 2344, 1437, 875, 677, 259],
-          "Veterinary": [81, 123, 123, 200, 72, 12, 153, 248, 221, 368, 253, 457, 704, 706, 480, 602, 1052, 524, 1174, 423, 690, 1034, 919, 494, 877, 557, 373, 191, 169, 49]
+        "Arts and Humanities": {
+          publicacoes: [4, 3, 1, 1, 2, 3, 4, 8, 6, 13, 10, 17, 15, 24, 25, 29, 46, 50, 64, 51, 79, 89, 118, 121, 133, 169, 152, 157, 134, 138, 17],
+          citacoes: [53, 170, 8, 5, 23, 111, 44, 19, 63, 108, 24, 126, 100, 246, 146, 59, 122, 653, 146, 491, 363, 427, 595, 480, 370, 592, 224, 169, 86, 36, 1],
+          porpub: [13.3, 56.7, 8, 5, 11.5, 37, 11, 2.4, 10.5, 8.3, 2.4, 7.4, 6.7, 10.3, 5.8, 2, 2.7, 13.1, 2.3, 9.6, 4.6, 4.8, 5, 4, 2.8, 3.5, 1.5, 1.1, 0.6, 0.3, 0.1],
+          fwci: [0.13, 3.71, 0, 0, 0, 1.57, 0.13, 0.15, 0.29, 0.72, 0.32, 0.66, 0.48, 0.69, 0.45, 0.22, 0.18, 0.62, 0.17, 0.97, 0.44, 0.41, 0.7, 0.61, 0.58, 0.74, 0.5, 0.42, 0.4, 0.52, 1.45]
         },
-        "Citations.per.Publication": {
-          "Agricultural and Biol.": [113.4, 51.6, 25.2, 25.0, 28.8, 40.5, 68.3, 43.8, 47.2, 53.7, 36.1, 29.8, 43.5, 34.3, 22.5, 23.8, 24.1, 29.8, 25.2, 25.3, 29.5, 26.7, 29.6, 27.1, 26.0, 18.3, 13.7, 8.9, 4.8, 1.3],
-          "Arts and Humanities": [13.3, 56.7, 8.0, 5.0, 11.5, 37.0, 11.0, 2.4, 10.5, 8.3, 2.4, 7.4, 6.7, 10.3, 5.8, 2.0, 2.7, 13.1, 2.3, 9.6, 4.6, 4.8, 5.0, 4.0, 2.8, 3.5, 1.5, 1.1, 0.6, 0.3],
-          "Biochemistry, Genetics and Molecular Biology": [11.4, 18.1, 20.0, 24.5, 30.2, 23.6, 36.0, 39.1, 32.2, 33.6, 35.6, 39.8, 30.3, 36.3, 29.4, 30.8, 36.0, 35.1, 33.4, 29.4, 26.8, 32.3, 25.4, 25.3, 21.8, 19.6, 14.7, 7.1, 4.4, 1.9],
-          "Business, Management and Accounting": [2.0, null, null, 16.0, null, null, 0.5, 1.3, 24.0, 63.8, 5.0, 38.0, 5.9, 15.0, 10.0, 7.0, 11.6, 5.0, 12.5, 11.2, 7.0, 18.7, 44.0, 30.0, 16.5, 16.1, 6.9, 5.3, 3.5, 0.8],
-          "Chemical Engineering": [31.5, 33.5, 32.8, 25.5, 31.0, 28.0, 28.6, 43.1, 15.5, 58.9, 12.7, 30.6, 30.1, 25.6, 15.9, 38.4, 33.0, 15.9, 30.5, 22.9, 33.6, 21.8, 38.8, 36.7, 24.8, 24.7, 12.5, 9.1, 5.0, 1.7],
-          "Chemistry": [16.8, 14.2, 17.1, 22.7, 32.2, 29.0, 18.7, 32.6, 22.7, 28.3, 27.4, 25.7, 98.6, 31.1, 23.5, 26.0, 26.5, 22.2, 28.7, 23.3, 22.5, 23.4, 25.7, 25.8, 20.5, 17.9, 10.9, 7.8, 4.6, 1.6],
-          "Computer Science": [14.0, 5.9, 12.7, 6.0, 11.8, 9.0, 17.6, 22.8, 14.8, 11.6, 30.6, 13.1, 15.9, 12.3, 14.0, 9.8, 9.8, 16.1, 12.0, 13.8, 11.2, 17.5, 14.5, 13.1, 10.5, 14.1, 8.4, 5.4, 3.6, 0.8],
-          "Decision Sciences": [38.0, null, 1.5, 5.5, null, null, 0.0, 99.3, 27.5, 63.3, 20.0, 26.8, 16.7, 43.7, 43.3, 15.4, 27.3, 37.1, 12.0, 14.8, 10.9, 20.1, 26.6, 13.9, 10.2, 8.7, 6.7, 4.8, 3.1, 0.7],
-          "Dentistry": [35.0, 1.0, 47.0, 21.7, 44.4, 24.8, 29.6, 22.0, 38.5, 7.3, 42.2, 31.0, 39.3, 27.2, 23.2, 26.1, 28.0, 22.1, 25.2, 36.5, 23.4, 28.5, 18.8, 23.6, 21.6, 14.0, 10.5, 8.8, 3.6, 1.6],
-          "Earth and Planetary Sciences": [61.6, 102.3, 12.5, 28.2, 18.2, 54.2, 36.3, 30.7, 26.3, 41.5, 47.6, 19.7, 24.2, 25.2, 26.7, 26.0, 39.1, 25.1, 27.5, 27.3, 21.6, 58.9, 23.1, 20.8, 19.0, 16.9, 10.2, 5.9, 3.9, 1.7],
-          "Economics, Econometrics and Finance": [5.0, 2.0, 0.0, 0.0, 5.0, 6.0, 0.5, 2.0, 13.5, null, 2.0, 12.1, 3.3, 14.8, 19.8, 5.1, 16.6, 8.3, 10.3, 15.5, 16.1, 9.6, 17.3, 12.5, 7.6, 12.6, 4.9, 2.5, 4.7, 1.6],
-          "Energy": [15.5, 3.2, 35.0, 4.4, 14.7, 19.8, 9.4, 21.0, 5.5, 18.8, 73.2, 13.6, 26.3, 22.4, 13.0, 12.0, 19.7, 24.4, 25.5, 13.8, 23.6, 33.7, 30.7, 20.8, 21.5, 17.2, 16.3, 7.5, 5.7, 1.5],
-          "Engineering": [7.8, 9.4, 15.6, 7.7, 15.4, 17.8, 22.3, 12.6, 11.1, 15.9, 22.3, 17.4, 20.0, 17.5, 12.1, 20.2, 15.8, 14.4, 12.1, 14.3, 14.4, 16.5, 16.5, 15.6, 14.5, 16.1, 10.2, 8.1, 4.7, 1.2],
-          "Environmental Science": [19.0, 42.4, 52.9, 73.3, 68.2, 27.7, 46.2, 45.8, 33.4, 57.1, 51.3, 37.1, 41.4, 40.6, 17.7, 26.8, 26.8, 25.0, 21.9, 22.7, 24.2, 32.8, 37.9, 30.3, 22.4, 22.5, 15.5, 8.4, 5.1, 1.5],
-          "Health Professions": [0.0, 38.3, 34.0, null, 45.0, 14.0, 10.8, 52.0, 20.3, 49.5, 9.3, 22.0, 5.8, 11.3, 7.0, 10.3, 7.8, 12.4, 13.8, 21.3, 14.9, 8.0, 9.3, 7.1, 19.2, 6.8, 9.6, 4.9, 2.8, 1.9],
-          "Immunology and Microbiology": [23.6, 21.9, 30.4, 28.4, 20.7, 45.2, 25.8, 24.9, 29.0, 33.8, 26.4, 24.2, 31.3, 34.4, 27.1, 32.3, 23.9, 26.6, 28.2, 29.0, 28.0, 23.3, 14.3, 20.0, 21.0, 20.9, 13.4, 5.1, 4.0, 1.3],
-          "Materials Science": [16.1, 17.6, 18.0, 19.1, 17.6, 16.7, 19.0, 14.5, 16.9, 21.0, 25.1, 21.1, 22.4, 19.5, 23.0, 29.2, 18.3, 21.8, 16.1, 20.3, 15.0, 15.1, 15.9, 19.4, 16.8, 18.0, 11.2, 8.1, 5.1, 1.7],
-          "Mathematics": [17.8, 7.3, 11.4, 13.1, 19.5, 8.6, 22.7, 16.1, 13.7, 14.0, 28.6, 14.9, 13.7, 15.0, 20.2, 12.2, 14.6, 17.8, 10.1, 10.1, 10.0, 14.2, 10.0, 8.4, 11.2, 7.4, 5.6, 4.7, 3.0, 0.8],
-          "Medicine": [6.3, 12.5, 12.5, 29.0, 17.6, 25.8, 24.7, 19.5, 22.3, 33.7, 20.9, 20.4, 24.0, 17.6, 17.4, 18.1, 18.6, 19.4, 19.4, 24.7, 19.5, 19.3, 18.4, 14.1, 14.0, 14.0, 10.1, 6.3, 3.1, 1.0],
-          "Multidisciplinary": [1.7, 0.0, 6.5, 8.2, 7.4, 17.0, 37.4, 0.0, 23.0, 10.0, 9.9, 136.6, 14.4, 23.3, 5.1, 37.8, 42.8, 20.3, 57.2, 43.7, 64.8, 49.6, 29.5, 30.3, 37.1, 20.5, 4.2, 16.5, 3.8, 0.9],
-          "Neuroscience": [9.6, 36.1, 20.9, 32.7, 14.4, 29.0, 16.7, 28.4, 34.3, 37.0, 29.3, 20.6, 20.8, 19.4, 23.5, 21.4, 17.7, 16.1, 24.0, 19.4, 23.6, 20.7, 23.0, 21.1, 29.7, 20.0, 9.8, 6.5, 4.5, 2.5],
-          "Nursing": [null, null, null, 79.5, 6.5, 17.5, 22.3, 5.8, 3.8, 0.4, 5.0, 7.2, 26.7, 4.6, 10.5, 9.8, 9.3, 5.3, 7.9, 8.4, 8.3, 13.1, 19.7, 9.5, 9.5, 7.5, 6.8, 3.5, 2.1, 0.7],
-          "Pharmacology, Toxicology and Pharmaceutics": [9.7, 22.9, 30.0, 21.4, 42.8, 33.5, 26.8, 43.1, 48.2, 39.8, 58.9, 32.0, 32.9, 52.2, 37.5, 29.0, 27.0, 26.1, 24.8, 22.2, 21.0, 27.3, 21.9, 15.0, 14.9, 22.2, 9.9, 6.4, 4.3, 1.5],
-          "Physics and Astronomy": [15.6, 10.8, 14.2, 19.4, 17.9, 14.7, 20.9, 15.4, 25.8, 22.6, 25.9, 19.9, 26.9, 24.3, 20.7, 24.9, 22.6, 20.1, 20.7, 26.1, 17.0, 30.5, 21.4, 17.1, 18.9, 15.4, 10.6, 7.6, 4.7, 1.5],
-          "Psychology": [null, null, null, 3.0, null, 17.0, 15.0, 2.0, 28.6, 149.4, 17.6, 46.6, 17.3, 20.8, 20.5, 14.6, 50.7, 25.6, 5.1, 20.3, 8.9, 17.0, 8.5, 7.3, 2.8, 16.9, 4.5, 4.5, 1.2, 0.5],
-          "Social Sciences": [12.5, 9.0, 33.0, 19.5, 5.0, 35.0, 2.0, 19.0, 15.2, 11.3, 8.3, 12.8, 10.2, 8.8, 12.6, 9.4, 14.0, 8.9, 7.1, 7.3, 8.6, 6.3, 7.4, 7.2, 6.2, 6.6, 4.7, 2.5, 2.1, 0.8],
-          "Veterinary": [27.0, 24.6, 30.8, 33.3, 18.0, 12.0, 17.0, 31.0, 24.6, 33.5, 16.9, 17.6, 25.1, 19.6, 11.2, 13.7, 15.5, 7.7, 17.0, 9.4, 11.5, 11.6, 11.2, 6.1, 11.5, 7.2, 5.8, 2.9, 2.6, 0.7]
+        "Biochemistry, Genetics and Molecular Biology": {
+          publicacoes: [16, 17, 30, 20, 27, 20, 30, 20, 37, 39, 35, 59, 58, 69, 60, 66, 98, 94, 103, 119, 117, 119, 139, 141, 190, 227, 189, 175, 191, 230, 52],
+          citacoes: [183, 308, 601, 489, 815, 472, 1081, 781, 1191, 1312, 1246, 2351, 1755, 2504, 1763, 2032, 3526, 3297, 3440, 3500, 3132, 3841, 3533, 3569, 4142, 4451, 2775, 1244, 840, 448, 7],
+          porpub: [11.4, 18.1, 20, 24.5, 30.2, 23.6, 36, 39.1, 32.2, 33.6, 35.6, 39.8, 30.3, 36.3, 29.4, 30.8, 36, 35.1, 33.4, 29.4, 26.8, 32.3, 25.4, 25.3, 21.8, 19.6, 14.7, 7.1, 4.4, 1.9, 0.1],
+          fwci: [0.33, 0.34, 0.42, 0.84, 0.75, 0.6, 0.56, 0.6, 0.57, 0.6, 0.69, 0.64, 0.82, 0.99, 0.68, 0.84, 0.93, 0.89, 0.81, 0.97, 0.96, 0.98, 0.86, 0.85, 0.85, 0.99, 0.84, 0.66, 0.69, 0.88, 1.03]
         },
-        "Field.weighted.Citation.Impact": {
-          "Agricultural and Biol.": [2.74, 0.81, 0.65, 0.71, 0.58, 0.94, 0.81, 1.27, 0.6, 0.77, 0.72, 1.51, 1.21, 1.02, 0.74, 0.65, 0.9, 1.07, 0.87, 1.0, 1.1, 1.08, 1.37, 1.2, 1.28, 1.09, 1.05, 0.86, 0.87, 0.8],
-          "Arts and Humanities": [0.13, 3.71, 0.0, 0.0, 0.0, 1.57, 0.13, 0.15, 0.29, 0.72, 0.32, 0.66, 0.48, 0.69, 0.45, 0.22, 0.18, 0.62, 0.17, 0.97, 0.44, 0.41, 0.7, 0.61, 0.58, 0.74, 0.5, 0.42, 0.4, 0.52],
-          "Biochemistry, Genetics and Molecular Biology": [0.33, 0.34, 0.42, 0.84, 0.75, 0.6, 0.56, 0.6, 0.57, 0.6, 0.69, 0.64, 0.82, 0.99, 0.68, 0.84, 0.93, 0.89, 0.81, 0.97, 0.96, 0.98, 0.86, 0.85, 0.85, 0.99, 0.84, 0.66, 0.69, 0.88],
-          "Business, Management and Accounting": [0.6, null, null, 1.07, null, null, 0.17, 0.0, 0.37, 0.99, 0.07, 0.71, 0.15, 0.8, 0.59, 0.35, 0.49, 0.32, 1.3, 0.56, 0.4, 0.69, 1.05, 1.03, 0.71, 0.85, 0.61, 0.77, 0.66, 0.48],
-          "Chemical Engineering": [1.34, 0.71, 0.56, 0.55, 1.44, 1.4, 1.01, 1.6, 0.56, 1.77, 0.57, 0.83, 1.24, 0.69, 0.65, 1.64, 1.16, 0.54, 1.71, 0.69, 0.83, 0.72, 1.07, 1.12, 0.92, 1.04, 0.69, 0.89, 0.6, 0.63],
-          "Chemistry": [0.65, 0.49, 0.59, 1.01, 1.13, 0.84, 0.79, 0.59, 0.63, 0.94, 0.72, 0.72, 0.99, 0.8, 0.71, 0.88, 0.69, 0.69, 0.93, 0.72, 0.78, 0.68, 1.0, 0.92, 0.76, 0.72, 0.61, 0.7, 0.63, 0.62],
-          "Computer Science": [1.64, 1.09, 0.83, 0.3, 0.54, 0.43, 0.71, 0.5, 0.99, 0.71, 0.98, 0.94, 1.1, 0.72, 0.95, 0.73, 0.7, 0.86, 0.67, 0.84, 0.65, 0.93, 0.9, 0.76, 0.64, 1.3, 0.74, 0.81, 0.91, 0.68],
-          "Decision Sciences": [3.76, null, 0.0, 0.0, null, null, 0.0, 0.53, 1.07, 1.03, 0.58, 1.02, 0.53, 1.05, 1.75, 0.8, 1.16, 1.49, 0.73, 0.78, 0.6, 0.86, 1.18, 1.0, 0.66, 0.76, 0.59, 0.48, 0.9, 0.41],
-          "Dentistry": [0.94, 0.0, 0.59, 0.95, 0.87, 0.67, 0.66, 0.52, 0.78, 0.41, 1.18, 1.06, 0.99, 0.89, 0.78, 0.93, 1.15, 0.86, 1.23, 1.64, 1.18, 1.4, 1.12, 1.47, 1.56, 1.45, 1.12, 1.25, 0.92, 1.1],
-          "Earth and Planetary Sciences": [1.8, 1.82, 0.28, 0.6, 0.21, 1.41, 0.58, 0.75, 0.39, 0.68, 0.83, 0.56, 0.74, 0.7, 0.78, 0.8, 1.22, 1.1, 0.95, 1.01, 0.82, 1.88, 0.97, 1.02, 1.0, 1.12, 1.18, 0.87, 0.92, 1.01],
-          "Economics, Econometrics and Finance": [0.85, 0.0, 0.0, 0.0, 1.24, 0.45, 0.17, 0.32, 0.18, null, 0.0, 0.31, 0.12, 0.56, 0.52, 0.38, 0.74, 0.6, 1.14, 2.78, 0.85, 0.74, 0.88, 0.86, 0.56, 0.96, 0.69, 0.76, 0.76, 0.88],
-          "Energy": [1.79, 0.31, 1.08, 0.5, 0.87, 1.17, 0.68, 1.63, 0.25, 0.73, 2.03, 0.6, 1.31, 0.8, 0.46, 0.83, 0.98, 0.81, 0.83, 0.73, 3.84, 1.03, 0.86, 0.94, 0.92, 0.82, 1.17, 0.62, 0.82, 0.69],
-          "Engineering": [0.78, 0.71, 0.74, 0.41, 0.72, 1.16, 1.58, 0.48, 0.65, 0.93, 0.71, 0.84, 0.88, 0.79, 0.56, 0.82, 0.93, 0.7, 0.56, 0.65, 1.04, 0.86, 0.74, 0.68, 0.87, 1.07, 0.77, 0.8, 0.86, 0.79],
-          "Environmental Science": [0.72, 1.24, 2.03, 1.73, 1.53, 0.81, 0.92, 1.26, 0.81, 0.94, 0.98, 1.07, 1.18, 1.12, 0.52, 0.7, 0.78, 1.04, 0.72, 1.71, 0.84, 0.99, 1.21, 1.2, 1.0, 1.12, 1.06, 0.84, 0.87, 0.91],
-          "Health Professions": [0.0, 1.83, 0.0, null, 0.47, 1.07, 0.2, 1.0, 0.2, 0.6, 0.44, 0.39, 0.12, 1.05, 0.18, 0.31, 0.27, 0.38, 0.4, 1.11, 0.78, 0.69, 0.61, 0.32, 1.76, 0.76, 1.67, 0.43, 0.63, 1.68],
-          "Immunology and Microbiology": [0.43, 0.59, 0.41, 0.45, 0.37, 0.78, 0.69, 0.64, 0.56, 0.56, 0.66, 1.96, 0.7, 0.94, 0.75, 1.26, 0.69, 0.86, 0.81, 0.91, 0.8, 0.86, 0.63, 0.73, 0.75, 1.06, 1.02, 0.6, 0.82, 0.9],
-          "Materials Science": [1.25, 0.99, 0.97, 1.0, 1.07, 0.85, 1.32, 0.67, 0.82, 0.94, 0.86, 0.96, 0.92, 0.73, 0.94, 0.98, 0.83, 0.8, 0.68, 0.75, 0.7, 0.75, 0.72, 0.81, 0.78, 0.81, 0.69, 0.7, 0.72, 0.69],
-          "Mathematics": [1.3, 0.68, 0.88, 0.9, 1.03, 0.63, 0.95, 0.57, 0.76, 0.67, 1.04, 0.66, 0.82, 0.55, 0.88, 0.71, 0.83, 0.89, 0.81, 0.79, 0.78, 0.89, 0.74, 0.68, 0.92, 0.8, 0.64, 0.89, 0.73, 0.81],
-          "Medicine": [0.11, 0.34, 0.19, 0.87, 0.4, 0.56, 0.49, 0.49, 0.47, 0.71, 0.57, 0.81, 0.57, 0.6, 0.84, 0.72, 0.58, 0.65, 0.68, 0.87, 0.91, 0.91, 0.85, 0.8, 0.89, 1.01, 0.89, 0.83, 0.78, 0.76],
-          "Multidisciplinary": [0.0, 0.0, 0.0, 0.02, 0.02, 0.1, 0.12, 0.0, 0.11, 0.11, 0.17, 1.81, 0.08, 0.28, 0.42, 0.43, 0.7, 0.3, 1.16, 0.96, 1.02, 2.02, 0.74, 0.85, 1.08, 0.77, 0.96, 1.32, 1.58, 0.42],
-          "Neuroscience": [0.26, 0.39, 0.31, 0.25, 0.23, 0.52, 0.21, 0.76, 0.43, 0.61, 0.48, 0.36, 0.32, 0.53, 0.41, 0.55, 0.56, 0.38, 0.54, 0.51, 0.68, 0.81, 0.9, 0.75, 1.76, 1.3, 0.76, 0.61, 0.74, 1.25],
-          "Nursing": [null, null, null, 2.16, 0.0, 0.09, 0.17, 0.1, 0.14, 0.08, 0.75, 0.53, 0.52, 0.76, 0.5, 0.85, 0.31, 0.41, 0.56, 0.43, 0.41, 0.75, 0.81, 0.51, 0.58, 0.57, 0.56, 0.42, 0.5, 0.46],
-          "Pharmacology, Toxicology and Pharmaceutics": [0.32, 0.76, 0.5, 0.49, 0.65, 0.72, 0.47, 0.57, 0.82, 0.78, 1.09, 0.7, 0.95, 1.2, 1.23, 1.04, 1.04, 0.92, 0.99, 1.04, 0.92, 0.89, 0.92, 0.67, 0.65, 1.15, 0.74, 0.59, 0.81, 0.76],
-          "Physics and Astronomy": [1.02, 0.64, 0.76, 0.92, 0.96, 0.72, 0.8, 0.65, 0.95, 1.03, 0.91, 0.77, 1.13, 1.07, 0.86, 1.04, 1.01, 0.91, 0.86, 0.98, 0.83, 1.08, 0.96, 0.81, 0.94, 0.93, 0.83, 0.96, 0.81, 0.72],
-          "Psychology": [null, null, null, 0.41, null, 0.21, 2.83, 0.0, 0.72, 2.34, 0.27, 0.85, 0.35, 0.38, 0.18, 0.35, 0.76, 0.46, 0.19, 0.52, 0.43, 0.86, 0.46, 0.38, 0.18, 1.06, 0.4, 0.53, 0.31, 0.46],
-          "Social Sciences": [0.08, 1.22, 2.13, 1.05, 0.04, 1.15, 0.26, 0.33, 0.4, 0.23, 0.16, 0.37, 0.55, 0.35, 0.51, 0.46, 0.48, 0.48, 0.46, 0.46, 0.46, 0.45, 0.54, 0.57, 0.61, 0.6, 0.54, 0.45, 0.54, 0.57],
-          "Veterinary": [0.42, 0.54, 0.54, 0.99, 0.31, 0.0, 0.32, 1.42, 0.69, 1.12, 0.55, 2.45, 0.87, 0.77, 0.78, 0.98, 1.12, 0.5, 0.83, 0.54, 0.75, 0.75, 0.86, 0.53, 0.82, 0.78, 0.74, 0.63, 0.94, 0.76]
+        "Business, Management and Accounting": {
+          publicacoes: [1, null, null, 2, null, null, 2, 3, 4, 4, 5, 6, 9, 8, 20, 17, 29, 35, 23, 39, 64, 78, 50, 69, 99, 92, 105, 99, 81, 110, 19],
+          citacoes: [2, null, null, 32, null, null, 1, 4, 96, 255, 25, 228, 53, 120, 200, 119, 336, 175, 287, 436, 448, 1456, 2198, 2070, 1631, 1484, 722, 526, 284, 89, 1],
+          porpub: [2, null, null, 16, null, null, 0.5, 1.3, 24, 63.8, 5, 38, 5.9, 15, 10, 7, 11.6, 5, 12.5, 11.2, 7, 18.7, 44, 30, 16.5, 16.1, 6.9, 5.3, 3.5, 0.8, 0.1],
+          fwci: [0.6, null, null, 1.07, null, null, 0.17, 0, 0.37, 0.99, 0.07, 0.71, 0.15, 0.8, 0.59, 0.35, 0.49, 0.32, 1.3, 0.56, 0.4, 0.69, 1.05, 1.03, 0.71, 0.85, 0.61, 0.77, 0.66, 0.48, 0.36]
+        },
+        "Chemical Engineering": {
+          publicacoes: [8, 4, 6, 2, 12, 10, 8, 10, 13, 14, 11, 23, 22, 26, 32, 32, 30, 41, 59, 56, 50, 67, 58, 70, 100, 92, 93, 99, 120, 140, 30],
+          citacoes: [252, 134, 197, 51, 372, 280, 229, 431, 202, 825, 140, 703, 662, 665, 509, 1228, 990, 652, 1797, 1281, 1678, 1459, 2250, 2569, 2483, 2275, 1161, 896, 594, 240, 9],
+          porpub: [31.5, 33.5, 32.8, 25.5, 31, 28, 28.6, 43.1, 15.5, 58.9, 12.7, 30.6, 30.1, 25.6, 15.9, 38.4, 33, 15.9, 30.5, 22.9, 33.6, 21.8, 38.8, 36.7, 24.8, 24.7, 12.5, 9.1, 5, 1.7, 0.3],
+          fwci: [1.34, 0.71, 0.56, 0.55, 1.44, 1.4, 1.01, 1.6, 0.56, 1.77, 0.57, 0.83, 1.24, 0.69, 0.65, 1.64, 1.16, 0.54, 1.71, 0.69, 0.83, 0.72, 1.07, 1.12, 0.92, 1.04, 0.69, 0.89, 0.6, 0.63, 1.23]
+        },
+        "Chemistry": {
+          publicacoes: [27, 19, 34, 35, 43, 45, 52, 30, 49, 51, 78, 78, 78, 80, 78, 111, 120, 135, 120, 161, 156, 156, 150, 166, 195, 203, 200, 179, 210, 247, 51],
+          citacoes: [454, 269, 582, 796, 1386, 1304, 974, 977, 1111, 1444, 2139, 2002, 7688, 2485, 1831, 2890, 3184, 2998, 3438, 3744, 3506, 3652, 3850, 4283, 3998, 3626, 2189, 1403, 976, 385, 6],
+          porpub: [16.8, 14.2, 17.1, 22.7, 32.2, 29, 18.7, 32.6, 22.7, 28.3, 27.4, 25.7, 98.6, 31.1, 23.5, 26, 26.5, 22.2, 28.7, 23.3, 22.5, 23.4, 25.7, 25.8, 20.5, 17.9, 10.9, 7.8, 4.6, 1.6, 0.1],
+          fwci: [0.65, 0.49, 0.59, 1.01, 1.13, 0.84, 0.79, 0.59, 0.63, 0.94, 0.72, 0.72, 0.99, 0.8, 0.71, 0.88, 0.69, 0.69, 0.93, 0.72, 0.78, 0.68, 1, 0.92, 0.76, 0.72, 0.61, 0.7, 0.63, 0.62, 0.5]
+        },
+        "Computer Science": {
+          publicacoes: [4, 16, 33, 31, 22, 27, 20, 18, 30, 25, 40, 59, 85, 113, 103, 123, 138, 163, 166, 181, 176, 189, 226, 269, 307, 319, 322, 354, 315, 309, 47],
+          citacoes: [56, 95, 420, 187, 259, 244, 351, 411, 445, 290, 1225, 772, 1349, 1391, 1438, 1208, 1356, 2624, 1984, 2490, 1966, 3306, 3287, 3526, 3212, 4510, 2720, 1896, 1132, 241, 1],
+          porpub: [14, 5.9, 12.7, 6, 11.8, 9, 17.6, 22.8, 14.8, 11.6, 30.6, 13.1, 15.9, 12.3, 14, 9.8, 9.8, 16.1, 12, 13.8, 11.2, 17.5, 14.5, 13.1, 10.5, 14.1, 8.4, 5.4, 3.6, 0.8, 0],
+          fwci: [1.64, 1.09, 0.83, 0.3, 0.54, 0.43, 0.71, 0.5, 0.99, 0.71, 0.98, 0.94, 1.1, 0.72, 0.95, 0.73, 0.7, 0.86, 0.67, 0.84, 0.65, 0.93, 0.9, 0.76, 0.64, 1.3, 0.74, 0.81, 0.91, 0.68, 0.12]
+        },
+        "Decision Sciences": {
+          publicacoes: [1, null, 2, 2, null, null, 1, 3, 2, 4, 10, 11, 13, 21, 18, 28, 29, 26, 22, 32, 51, 66, 34, 66, 83, 84, 88, 64, 75, 60, 10],
+          citacoes: [38, null, 3, 11, null, null, 0, 298, 55, 253, 200, 295, 217, 917, 779, 431, 791, 964, 265, 473, 554, 1324, 905, 917, 847, 732, 588, 306, 233, 42, 0],
+          porpub: [38, null, 1.5, 5.5, null, null, 0, 99.3, 27.5, 63.3, 20, 26.8, 16.7, 43.7, 43.3, 15.4, 27.3, 37.1, 12, 14.8, 10.9, 20.1, 26.6, 13.9, 10.2, 8.7, 6.7, 4.8, 3.1, 0.7, 0],
+          fwci: [3.76, null, 0, 0, null, null, 0, 0.53, 1.07, 1.03, 0.58, 1.02, 0.53, 1.05, 1.75, 0.8, 1.16, 1.49, 0.73, 0.78, 0.6, 0.86, 1.18, 1, 0.66, 0.76, 0.59, 0.48, 0.9, 0.41, 0]
+        },
+        "Dentistry": {
+          publicacoes: [2, 1, 2, 3, 5, 8, 5, 6, 10, 6, 14, 13, 26, 30, 36, 53, 51, 58, 59, 74, 73, 88, 98, 77, 77, 93, 74, 69, 62, 77, 21],
+          citacoes: [70, 1, 94, 65, 222, 198, 148, 132, 385, 44, 591, 403, 1023, 815, 834, 1385, 1430, 1280, 1487, 2702, 1708, 2512, 1841, 1818, 1661, 1301, 779, 608, 221, 121, 7],
+          porpub: [35, 1, 47, 21.7, 44.4, 24.8, 29.6, 22, 38.5, 7.3, 42.2, 31, 39.3, 27.2, 23.2, 26.1, 28, 22.1, 25.2, 36.5, 23.4, 28.5, 18.8, 23.6, 21.6, 14, 10.5, 8.8, 3.6, 1.6, 0.3],
+          fwci: [0.94, 0, 0.59, 0.95, 0.87, 0.67, 0.66, 0.52, 0.78, 0.41, 1.18, 1.06, 0.99, 0.89, 0.78, 0.93, 1.15, 0.86, 1.23, 1.64, 1.18, 1.4, 1.12, 1.47, 1.56, 1.45, 1.12, 1.25, 0.92, 1.1, 2.63]
+        },
+        "Earth and Planetary Sciences": {
+          publicacoes: [10, 13, 2, 9, 16, 11, 10, 11, 20, 19, 16, 37, 26, 33, 50, 49, 68, 68, 101, 67, 97, 94, 113, 136, 139, 175, 145, 147, 153, 174, 37],
+          citacoes: [616, 1330, 25, 254, 291, 596, 363, 338, 525, 788, 762, 729, 628, 831, 1333, 1272, 2658, 1708, 2781, 1829, 2093, 5541, 2614, 2830, 2635, 2966, 1476, 866, 603, 299, 1],
+          porpub: [61.6, 102.3, 12.5, 28.2, 18.2, 54.2, 36.3, 30.7, 26.3, 41.5, 47.6, 19.7, 24.2, 25.2, 26.7, 26, 39.1, 25.1, 27.5, 27.3, 21.6, 58.9, 23.1, 20.8, 19, 16.9, 10.2, 5.9, 3.9, 1.7, 0],
+          fwci: [1.8, 1.82, 0.28, 0.6, 0.21, 1.41, 0.58, 0.75, 0.39, 0.68, 0.83, 0.56, 0.74, 0.7, 0.78, 0.8, 1.22, 1.1, 0.95, 1.01, 0.82, 1.88, 0.97, 1.02, 1, 1.12, 1.18, 0.87, 0.92, 1.01, 0.22]
+        },
+        "Economics, Econometrics and Finance": {
+          publicacoes: [2, 1, 1, 1, 2, 2, 2, 2, 4, null, 1, 11, 12, 16, 10, 19, 27, 37, 27, 35, 46, 31, 40, 35, 57, 49, 72, 67, 48, 71, 22],
+          citacoes: [10, 2, 0, 0, 10, 12, 1, 4, 54, null, 2, 133, 39, 237, 198, 96, 448, 308, 278, 542, 742, 299, 690, 439, 435, 618, 350, 167, 227, 116, 5],
+          porpub: [5, 2, 0, 0, 5, 6, 0.5, 2, 13.5, null, 2, 12.1, 3.3, 14.8, 19.8, 5.1, 16.6, 8.3, 10.3, 15.5, 16.1, 9.6, 17.3, 12.5, 7.6, 12.6, 4.9, 2.5, 4.7, 1.6, 0.2],
+          fwci: [0.85, 0, 0, 0, 1.24, 0.45, 0.17, 0.32, 0.18, null, 0, 0.31, 0.12, 0.56, 0.52, 0.38, 0.74, 0.6, 1.14, 2.78, 0.85, 0.74, 0.88, 0.86, 0.56, 0.96, 0.69, 0.76, 0.76, 0.88, 0.69]
+        },
+        "Energy": {
+          publicacoes: [4, 6, 6, 7, 6, 15, 5, 13, 11, 6, 6, 19, 20, 34, 23, 30, 21, 27, 29, 32, 30, 77, 112, 83, 86, 79, 67, 94, 84, 111, 13],
+          citacoes: [62, 19, 210, 31, 88, 297, 47, 273, 61, 113, 439, 259, 526, 760, 300, 361, 414, 658, 740, 443, 707, 2593, 3440, 1729, 1852, 1358, 1094, 704, 478, 164, 0],
+          porpub: [15.5, 3.2, 35, 4.4, 14.7, 19.8, 9.4, 21, 5.5, 18.8, 73.2, 13.6, 26.3, 22.4, 13, 12, 19.7, 24.4, 25.5, 13.8, 23.6, 33.7, 30.7, 20.8, 21.5, 17.2, 16.3, 7.5, 5.7, 1.5, 0],
+          fwci: [1.79, 0.31, 1.08, 0.5, 0.87, 1.17, 0.68, 1.63, 0.25, 0.73, 2.03, 0.6, 1.31, 0.8, 0.46, 0.83, 0.98, 0.81, 0.83, 0.73, 3.84, 1.03, 0.86, 0.94, 0.92, 0.82, 1.17, 0.62, 0.82, 0.69, 0]
+        },
+        "Engineering": {
+          publicacoes: [25, 36, 38, 36, 43, 47, 35, 40, 60, 64, 70, 75, 105, 121, 140, 128, 175, 167, 188, 199, 204, 260, 298, 266, 318, 320, 325, 329, 334, 339, 49],
+          citacoes: [195, 339, 592, 278, 661, 837, 781, 503, 663, 1019, 1558, 1307, 2098, 2113, 1698, 2587, 2758, 2409, 2276, 2842, 2941, 4279, 4911, 4155, 4617, 5142, 3312, 2651, 1563, 401, 3],
+          porpub: [7.8, 9.4, 15.6, 7.7, 15.4, 17.8, 22.3, 12.6, 11.1, 15.9, 22.3, 17.4, 20, 17.5, 12.1, 20.2, 15.8, 14.4, 12.1, 14.3, 14.4, 16.5, 16.5, 15.6, 14.5, 16.1, 10.2, 8.1, 4.7, 1.2, 0.1],
+          fwci: [0.78, 0.71, 0.74, 0.41, 0.72, 1.16, 1.58, 0.48, 0.65, 0.93, 0.71, 0.84, 0.88, 0.79, 0.56, 0.82, 0.93, 0.7, 0.56, 0.65, 1.04, 0.86, 0.74, 0.68, 0.87, 1.07, 0.77, 0.8, 0.86, 0.79, 0.21]
+        },
+        "Environmental Science": {
+          publicacoes: [7, 11, 7, 15, 15, 12, 15, 12, 16, 18, 30, 34, 36, 36, 37, 56, 59, 57, 63, 72, 107, 107, 139, 156, 212, 255, 190, 189, 197, 202, 57],
+          citacoes: [133, 466, 370, 1100, 1023, 332, 693, 549, 534, 1027, 1538, 1263, 1490, 1460, 656, 1499, 1580, 1425, 1382, 1633, 2588, 3508, 5274, 4722, 4749, 5738, 2938, 1580, 1006, 310, 8],
+          porpub: [19, 42.4, 52.9, 73.3, 68.2, 27.7, 46.2, 45.8, 33.4, 57.1, 51.3, 37.1, 41.4, 40.6, 17.7, 26.8, 26.8, 25, 21.9, 22.7, 24.2, 32.8, 37.9, 30.3, 22.4, 22.5, 15.5, 8.4, 5.1, 1.5, 0.1],
+          fwci: [0.72, 1.24, 2.03, 1.73, 1.53, 0.81, 0.92, 1.26, 0.81, 0.94, 0.98, 1.07, 1.18, 1.12, 0.52, 0.7, 0.78, 1.04, 0.72, 1.71, 0.84, 0.99, 1.21, 1.2, 1, 1.12, 1.06, 0.84, 0.87, 0.91, 0.73]
+        },
+        "Health Professions": {
+          publicacoes: [1, 3, 1, null, 1, 1, 4, 1, 3, 2, 3, 6, 9, 9, 8, 15, 12, 10, 14, 18, 14, 17, 21, 15, 23, 33, 23, 26, 29, 33, 2],
+          citacoes: [0, 115, 34, null, 45, 14, 43, 52, 61, 99, 28, 132, 52, 102, 56, 154, 93, 124, 193, 384, 209, 136, 196, 106, 442, 224, 220, 127, 80, 64, 0],
+          porpub: [0, 38.3, 34, null, 45, 14, 10.8, 52, 20.3, 49.5, 9.3, 22, 5.8, 11.3, 7, 10.3, 7.8, 12.4, 13.8, 21.3, 14.9, 8, 9.3, 7.1, 19.2, 6.8, 9.6, 4.9, 2.8, 1.9, 0],
+          fwci: [0, 1.83, 0, null, 0.47, 1.07, 0.2, 1, 0.2, 0.6, 0.44, 0.39, 0.12, 1.05, 0.18, 0.31, 0.27, 0.38, 0.4, 1.11, 0.78, 0.69, 0.61, 0.32, 1.76, 0.76, 1.67, 0.43, 0.63, 1.68, 0]
+        },
+        "Immunology and Microbiology": {
+          publicacoes: [13, 12, 17, 18, 15, 16, 17, 21, 18, 22, 17, 34, 30, 38, 40, 37, 39, 47, 59, 56, 50, 69, 72, 93, 103, 110, 110, 117, 107, 109, 14],
+          citacoes: [307, 263, 517, 511, 310, 723, 438, 523, 522, 744, 448, 823, 939, 1306, 1085, 1194, 934, 1250, 1662, 1622, 1401, 1605, 1032, 1862, 2165, 2298, 1472, 596, 430, 147, 0],
+          porpub: [23.6, 21.9, 30.4, 28.4, 20.7, 45.2, 25.8, 24.9, 29, 33.8, 26.4, 24.2, 31.3, 34.4, 27.1, 32.3, 23.9, 26.6, 28.2, 29, 28, 23.3, 14.3, 20, 21, 20.9, 13.4, 5.1, 4, 1.3, 0],
+          fwci: [0.43, 0.59, 0.41, 0.45, 0.37, 0.78, 0.69, 0.64, 0.56, 0.56, 0.66, 1.96, 0.7, 0.94, 0.75, 1.26, 0.69, 0.86, 0.81, 0.91, 0.8, 0.86, 0.63, 0.73, 0.75, 1.06, 1.02, 0.6, 0.82, 0.9, 0]
+        },
+        "Materials Science": {
+          publicacoes: [34, 36, 49, 45, 58, 62, 53, 59, 70, 58, 69, 89, 106, 97, 86, 103, 141, 134, 147, 135, 163, 178, 156, 187, 181, 187, 157, 173, 161, 195, 39],
+          citacoes: [547, 633, 884, 861, 1022, 1034, 1006, 856, 1182, 1220, 1733, 1879, 2373, 1895, 1980, 3006, 2580, 2922, 2374, 2737, 2442, 2680, 2473, 3627, 3043, 3369, 1764, 1405, 829, 329, 4],
+          porpub: [16.1, 17.6, 18, 19.1, 17.6, 16.7, 19, 14.5, 16.9, 21, 25.1, 21.1, 22.4, 19.5, 23, 29.2, 18.3, 21.8, 16.1, 20.3, 15, 15.1, 15.9, 19.4, 16.8, 18, 11.2, 8.1, 5.1, 1.7, 0.1],
+          fwci: [1.25, 0.99, 0.97, 1, 1.07, 0.85, 1.32, 0.67, 0.82, 0.94, 0.86, 0.96, 0.92, 0.73, 0.94, 0.98, 0.83, 0.8, 0.68, 0.75, 0.7, 0.75, 0.72, 0.81, 0.78, 0.81, 0.69, 0.7, 0.72, 0.69, 0.43]
+        },
+        "Mathematics": {
+          publicacoes: [23, 28, 53, 36, 28, 53, 38, 41, 62, 54, 56, 59, 78, 91, 89, 113, 100, 139, 110, 141, 145, 163, 182, 199, 205, 226, 228, 221, 172, 188, 46],
+          citacoes: [409, 205, 604, 472, 546, 457, 864, 659, 848, 756, 1601, 882, 1072, 1361, 1797, 1381, 1464, 2478, 1109, 1425, 1446, 2321, 1817, 1667, 2300, 1680, 1279, 1043, 515, 154, 0],
+          porpub: [17.8, 7.3, 11.4, 13.1, 19.5, 8.6, 22.7, 16.1, 13.7, 14, 28.6, 14.9, 13.7, 15, 20.2, 12.2, 14.6, 17.8, 10.1, 10.1, 10, 14.2, 10, 8.4, 11.2, 7.4, 5.6, 4.7, 3, 0.8, 0],
+          fwci: [1.3, 0.68, 0.88, 0.9, 1.03, 0.63, 0.95, 0.57, 0.76, 0.67, 1.04, 0.66, 0.82, 0.55, 0.88, 0.71, 0.83, 0.89, 0.81, 0.79, 0.78, 0.89, 0.74, 0.68, 0.92, 0.8, 0.64, 0.89, 0.73, 0.81, 0]
+        },
+        "Medicine": {
+          publicacoes: [62, 47, 57, 47, 46, 62, 52, 93, 95, 95, 132, 169, 207, 273, 301, 335, 341, 325, 340, 365, 413, 373, 439, 422, 498, 660, 521, 522, 477, 569, 118],
+          citacoes: [390, 586, 713, 1363, 808, 1597, 1286, 1811, 2118, 3198, 2765, 3445, 4972, 4800, 5224, 6068, 6342, 6296, 6593, 9001, 8036, 7186, 8074, 5950, 6991, 9243, 5283, 3275, 1481, 565, 20],
+          porpub: [6.3, 12.5, 12.5, 29, 17.6, 25.8, 24.7, 19.5, 22.3, 33.7, 20.9, 20.4, 24, 17.6, 17.4, 18.1, 18.6, 19.4, 19.4, 24.7, 19.5, 19.3, 18.4, 14.1, 14, 14, 10.1, 6.3, 3.1, 1, 0.2],
+          fwci: [0.11, 0.34, 0.19, 0.87, 0.4, 0.56, 0.49, 0.49, 0.47, 0.71, 0.57, 0.81, 0.57, 0.6, 0.84, 0.72, 0.58, 0.65, 0.68, 0.87, 0.91, 0.91, 0.85, 0.8, 0.89, 1.01, 0.89, 0.83, 0.78, 0.76, 1.24]
+        },
+        "Multidisciplinary": {
+          publicacoes: [3, 1, 2, 6, 5, 5, 7, 1, 4, 7, 7, 8, 12, 10, 11, 24, 20, 32, 21, 46, 30, 37, 42, 36, 43, 45, 77, 51, 87, 52, 8],
+          citacoes: [5, 0, 13, 49, 37, 85, 262, 0, 92, 70, 69, 1093, 173, 233, 56, 908, 856, 649, 1202, 2008, 1944, 1836, 1240, 1091, 1596, 924, 324, 843, 329, 48, 0],
+          porpub: [1.7, 0, 6.5, 8.2, 7.4, 17, 37.4, 0, 23, 10, 9.9, 136.6, 14.4, 23.3, 5.1, 37.8, 42.8, 20.3, 57.2, 43.7, 64.8, 49.6, 29.5, 30.3, 37.1, 20.5, 4.2, 16.5, 3.8, 0.9, 0],
+          fwci: [0, 0, 0, 0.02, 0.02, 0.1, 0.12, 0, 0.11, 0.11, 0.17, 1.81, 0.08, 0.28, 0.42, 0.43, 0.7, 0.3, 1.16, 0.96, 1.02, 2.02, 0.74, 0.85, 1.08, 0.77, 0.96, 1.32, 1.58, 0.42, 0]
+        },
+        "Neuroscience": {
+          publicacoes: [9, 7, 15, 9, 15, 12, 16, 23, 22, 25, 23, 40, 43, 58, 56, 41, 31, 36, 36, 43, 44, 43, 47, 39, 46, 80, 49, 46, 37, 60, 16],
+          citacoes: [86, 253, 313, 294, 216, 348, 267, 653, 755, 926, 675, 823, 894, 1125, 1318, 878, 550, 579, 863, 836, 1040, 889, 1083, 821, 1366, 1596, 478, 300, 166, 151, 5],
+          porpub: [9.6, 36.1, 20.9, 32.7, 14.4, 29, 16.7, 28.4, 34.3, 37, 29.3, 20.6, 20.8, 19.4, 23.5, 21.4, 17.7, 16.1, 24, 19.4, 23.6, 20.7, 23, 21.1, 29.7, 20, 9.8, 6.5, 4.5, 2.5, 0.3],
+          fwci: [0.26, 0.39, 0.31, 0.25, 0.23, 0.52, 0.21, 0.76, 0.43, 0.61, 0.48, 0.36, 0.32, 0.53, 0.41, 0.55, 0.56, 0.38, 0.54, 0.51, 0.68, 0.81, 0.9, 0.75, 1.76, 1.3, 0.76, 0.61, 0.74, 1.25, 2]
+        },
+        "Nursing": {
+          publicacoes: [null, null, null, 2, 2, 2, 4, 5, 12, 13, 14, 20, 23, 27, 39, 41, 69, 94, 71, 84, 81, 73, 80, 65, 92, 111, 100, 91, 95, 85, 17],
+          citacoes: [null, null, null, 159, 13, 35, 89, 29, 45, 5, 70, 144, 614, 123, 410, 400, 641, 500, 562, 706, 670, 958, 1572, 616, 878, 831, 677, 322, 198, 62, 1],
+          porpub: [null, null, null, 79.5, 6.5, 17.5, 22.3, 5.8, 3.8, 0.4, 5, 7.2, 26.7, 4.6, 10.5, 9.8, 9.3, 5.3, 7.9, 8.4, 8.3, 13.1, 19.7, 9.5, 9.5, 7.5, 6.8, 3.5, 2.1, 0.7, 0.1],
+          fwci: [null, null, null, 2.16, 0, 0.09, 0.17, 0.1, 0.14, 0.08, 0.75, 0.53, 0.52, 0.76, 0.5, 0.85, 0.31, 0.41, 0.56, 0.43, 0.41, 0.75, 0.81, 0.51, 0.58, 0.57, 0.56, 0.42, 0.5, 0.46, 0.53]
+        },
+        "Pharmacology, Toxicology and Pharmaceutics": {
+          publicacoes: [10, 10, 12, 10, 9, 8, 13, 11, 25, 17, 26, 40, 38, 31, 33, 43, 53, 48, 54, 53, 53, 61, 64, 54, 79, 96, 87, 92, 77, 88, 16],
+          citacoes: [97, 229, 360, 214, 385, 268, 349, 474, 1204, 676, 1531, 1281, 1252, 1618, 1236, 1248, 1432, 1255, 1338, 1178, 1115, 1668, 1402, 811, 1174, 2134, 864, 585, 329, 128, 0],
+          porpub: [9.7, 22.9, 30, 21.4, 42.8, 33.5, 26.8, 43.1, 48.2, 39.8, 58.9, 32, 32.9, 52.2, 37.5, 29, 27, 26.1, 24.8, 22.2, 21, 27.3, 21.9, 15, 14.9, 22.2, 9.9, 6.4, 4.3, 1.5, 0],
+          fwci: [0.32, 0.76, 0.5, 0.49, 0.65, 0.72, 0.47, 0.57, 0.82, 0.78, 1.09, 0.7, 0.95, 1.2, 1.23, 1.04, 1.04, 0.92, 0.99, 1.04, 0.92, 0.89, 0.92, 0.67, 0.65, 1.15, 0.74, 0.59, 0.81, 0.76, 0]
+        },
+        "Physics and Astronomy": {
+          publicacoes: [88, 93, 118, 114, 109, 131, 115, 102, 138, 136, 134, 166, 153, 151, 151, 204, 205, 247, 240, 235, 249, 271, 229, 227, 273, 279, 240, 239, 253, 262, 51],
+          citacoes: [1376, 1002, 1675, 2209, 1954, 1927, 2401, 1573, 3564, 3075, 3475, 3309, 4115, 3662, 3131, 5079, 4640, 4961, 4969, 6129, 4239, 8279, 4893, 3884, 5166, 4308, 2541, 1821, 1184, 406, 4],
+          porpub: [15.6, 10.8, 14.2, 19.4, 17.9, 14.7, 20.9, 15.4, 25.8, 22.6, 25.9, 19.9, 26.9, 24.3, 20.7, 24.9, 22.6, 20.1, 20.7, 26.1, 17, 30.5, 21.4, 17.1, 18.9, 15.4, 10.6, 7.6, 4.7, 1.5, 0.1],
+          fwci: [1.02, 0.64, 0.76, 0.92, 0.96, 0.72, 0.8, 0.65, 0.95, 1.03, 0.91, 0.77, 1.13, 1.07, 0.86, 1.04, 1.01, 0.91, 0.86, 0.98, 0.83, 1.08, 0.96, 0.81, 0.94, 0.93, 0.83, 0.96, 0.81, 0.72, 0.51]
+        },
+        "Psychology": {
+          publicacoes: [null, null, null, 1, null, 1, 4, 1, 5, 5, 8, 9, 16, 13, 13, 25, 21, 23, 36, 28, 31, 23, 37, 27, 30, 31, 42, 29, 27, 41, 7],
+          citacoes: [null, null, null, 3, null, 17, 60, 2, 143, 747, 141, 419, 276, 271, 266, 366, 1065, 589, 184, 569, 277, 392, 313, 197, 83, 524, 187, 131, 32, 20, 0],
+          porpub: [null, null, null, 3, null, 17, 15, 2, 28.6, 149.4, 17.6, 46.6, 17.3, 20.8, 20.5, 14.6, 50.7, 25.6, 5.1, 20.3, 8.9, 17, 8.5, 7.3, 2.8, 16.9, 4.5, 4.5, 1.2, 0.5, 0],
+          fwci: [null, null, null, 0.41, null, 0.21, 2.83, 0, 0.72, 2.34, 0.27, 0.85, 0.35, 0.38, 0.18, 0.35, 0.76, 0.46, 0.19, 0.52, 0.43, 0.86, 0.46, 0.38, 0.18, 1.06, 0.4, 0.53, 0.31, 0.46, 0]
+        },
+        "Social Sciences": {
+          publicacoes: [6, 1, 4, 4, 8, 3, 3, 7, 10, 9, 14, 39, 39, 39, 56, 75, 102, 109, 135, 134, 161, 184, 275, 261, 312, 355, 307, 345, 323, 340, 37],
+          citacoes: [75, 9, 132, 78, 40, 105, 6, 133, 152, 102, 116, 500, 397, 343, 703, 707, 1423, 972, 955, 973, 1383, 1152, 2035, 1881, 1938, 2344, 1437, 875, 677, 259, 15],
+          porpub: [12.5, 9, 33, 19.5, 5, 35, 2, 19, 15.2, 11.3, 8.3, 12.8, 10.2, 8.8, 12.6, 9.4, 14, 8.9, 7.1, 7.3, 8.6, 6.3, 7.4, 7.2, 6.2, 6.6, 4.7, 2.5, 2.1, 0.8, 0.4],
+          fwci: [0.08, 1.22, 2.13, 1.05, 0.04, 1.15, 0.26, 0.33, 0.4, 0.23, 0.16, 0.37, 0.55, 0.35, 0.51, 0.46, 0.48, 0.48, 0.46, 0.46, 0.46, 0.45, 0.54, 0.57, 0.61, 0.6, 0.54, 0.45, 0.54, 0.57, 1.49]
+        },
+        "Veterinary": {
+          publicacoes: [3, 5, 4, 6, 4, 1, 9, 8, 9, 11, 15, 26, 28, 36, 43, 44, 68, 68, 69, 45, 60, 89, 82, 81, 76, 77, 64, 66, 65, 69, 14],
+          citacoes: [81, 123, 123, 200, 72, 12, 153, 248, 221, 368, 253, 457, 704, 706, 480, 602, 1052, 524, 1174, 423, 690, 1034, 919, 494, 877, 557, 373, 191, 169, 49, 2],
+          porpub: [27, 24.6, 30.8, 33.3, 18, 12, 17, 31, 24.6, 33.5, 16.9, 17.6, 25.1, 19.6, 11.2, 13.7, 15.5, 7.7, 17, 9.4, 11.5, 11.6, 11.2, 6.1, 11.5, 7.2, 5.8, 2.9, 2.6, 0.7, 0.1],
+          fwci: [0.42, 0.54, 0.54, 0.99, 0.31, 0, 0.32, 1.42, 0.69, 1.12, 0.55, 2.45, 0.87, 0.77, 0.78, 0.98, 1.12, 0.5, 0.83, 0.54, 0.75, 0.75, 0.86, 0.53, 0.82, 0.78, 0.74, 0.63, 0.94, 0.76, 1.89]
         }
       },
-      "overall": {
-        "years": [1996, 1997, 1998, 1999, 2000, 2001, 2002, 2003, 2004, 2005, 2006, 2007, 2008, 2009, 2010, 2011, 2012, 2013, 2014, 2015, 2016, 2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025],
-        "fwci": [0.67, 0.68, 0.62, 0.78, 0.75, 0.71, 0.79, 0.6, 0.68, 0.81, 0.72, 0.76, 0.81, 0.73, 0.76, 0.75, 0.74, 0.72, 0.78, 0.85, 0.82, 0.86, 0.83, 0.79, 0.84, 0.97, 0.78, 0.74, 0.75, 0.7],
-        "output": [232, 237, 284, 274, 290, 320, 322, 354, 453, 455, 565, 716, 826, 973, 1047, 1250, 1382, 1538, 1554, 1660, 1809, 1928, 2117, 2150, 2531, 2790, 2505, 2464, 2442, 2591],
-        "outputBrazil": [9420, 11205, 12638, 13457, 15095, 16335, 19029, 21396, 24292, 27574, 34845, 38476, 43743, 47527, 51667, 55829, 61810, 65105, 68612, 72005, 76664, 81778, 87431, 92849, 100426, 106047, 98393, 92940, 95582, 99715],
-        "cpp": [15.1, 18.9, 16.5, 22.1, 22.6, 21.5, 24.5, 19.3, 23.7, 25.8, 25.6, 22.7, 29.7, 20.2, 17.9, 18.4, 18.7, 17.6, 18.5, 19.7, 17.8, 19.7, 17.7, 15.9, 15.3, 14.0, 8.9, 6.1, 3.5, 1.2],
-        "totalCitations": [3502, 4471, 4683, 6046, 6548, 6873, 7880, 6829, 10721, 11743, 14450, 16254, 24546, 19690, 18752, 23011, 25817, 27055, 28805, 32733, 32116, 37982, 37399, 34232, 38667, 38929, 22335, 15120, 8534, 2988],
-        "totalCitationsBrazil": [213735, 254106, 329736, 362781, 476734, 467692, 583956, 636900, 742279, 852331, 934488, 1031359, 1163929, 1193914, 1237033, 1313187, 1391709, 1475787, 1501888, 1661893, 1763497, 1804600, 1802213, 1682247, 1801446, 1488064, 1020922, 672542, 409283, 129836]
-      }
-    };
 
-    const abbreviate = (name) => {
-      const map = {
-        "Agricultural and Biol.": "Agric. & Biol.",
-        "Arts and Humanities": "Arts & Human.",
-        "Biochemistry, Genetics and Molecular Biology": "Bioch. Gen. Mol.",
-        "Business, Management and Accounting": "Bus. Manag.",
-        "Chemical Engineering": "Chem. Eng.",
-        "Chemistry": "Chemistry",
-        "Computer Science": "Comp. Sci.",
-        "Decision Sciences": "Decis. Sci.",
-        "Dentistry": "Dentistry",
-        "Earth and Planetary Sciences": "Earth & Plan.",
-        "Economics, Econometrics and Finance": "Econ. Econ. Fin.",
-        "Energy": "Energy",
-        "Engineering": "Engineering",
-        "Environmental Science": "Environ. Sci.",
-        "Health Professions": "Health Prof.",
-        "Immunology and Microbiology": "Immunol. Microbiol.",
-        "Materials Science": "Mater. Sci.",
-        "Mathematics": "Mathematics",
-        "Medicine": "Medicine",
-        "Multidisciplinary": "Multidiscip.",
-        "Neuroscience": "Neuroscience",
-        "Nursing": "Nursing",
-        "Pharmacology, Toxicology and Pharmaceutics": "Pharmacol. Toxicol.",
-        "Physics and Astronomy": "Physics & Astron.",
-        "Psychology": "Psychology",
-        "Social Sciences": "Social Sci.",
-        "Veterinary": "Veterinary"
-      };
-      return map[name] || name;
-    };
-
-    const colors = { blue: '#3B82F6', green: '#10B981', orange: '#F59E0B', purple: '#8B5CF6', gray: '#9CA3AF', lightBlue: '#93C5FD', red: '#dc2626' };
-    const chartConfig = { responsive: true, displayModeBar: false, displaylogo: false, modeBarButtonsToRemove: ['lasso2d', 'select2d'] };
-    const commonLayout = {
-      paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: 'Inter, sans-serif', color: '#1f2937' },
-      margin: { t: 30, r: 20, b: 60, l: 60 }, hovermode: 'closest', showlegend: true,
-      legend: { orientation: 'h', y: -0.22, x: 0.5, xanchor: 'center', bgcolor: 'rgba(255,255,255,0.9)', bordercolor: 'rgba(0,0,0,0.08)', borderwidth: 1 },
-      xaxis: { fixedrange: true, gridcolor: 'rgba(0,0,0,0.04)', showgrid: true, showline: true, linecolor: 'rgba(0,0,0,0.12)', linewidth: 1, tickmode: 'array', tickvals: dashboardData.years, tickformat: 'd', tickfont: { size: 10, color: '#6b7280' }, title: { text: 'Ano', font: { size: 11, color: '#6b7280' } } },
-      yaxis: { fixedrange: true, gridcolor: 'rgba(0,0,0,0.04)', showgrid: true, showline: true, linecolor: 'rgba(0,0,0,0.12)', linewidth: 1, tickfont: { size: 10, color: '#6b7280' } }
-    };
-
-    function buildLineChart(divId, x, y, color, title, yTitle, tickformat, options) {
-      const traces = [];
-      const config = options || {};
-
-      if (config.backgroundBars && Array.isArray(config.backgroundBars.values)) {
-        traces.push({
-          x,
-          y: config.backgroundBars.values,
-          type: 'bar',
-          name: config.backgroundBars.name || 'Brasil (barras)',
-          marker: {
-            color: config.backgroundBars.color || 'rgba(107, 114, 128, 0.25)',
-            line: { color: config.backgroundBars.borderColor || 'rgba(107, 114, 128, 0.35)', width: 1 }
-          },
-          opacity: config.backgroundBars.opacity ?? 0.28,
-          hovertemplate: '<b>Ano:</b> %{x}<br><b>' + (config.backgroundBars.name || 'Brasil (barras)') + ':</b> %{y}<extra></extra>',
-          yaxis: 'y2',
-          showlegend: true
-        });
-      }
-
-      traces.push({
-        x,
-        y,
-        type: 'scatter',
-        mode: 'lines+markers',
-        line: { color, width: 4, shape: 'spline' },
-        marker: { color, size: 8, line: { color: 'white', width: 2 } },
-        hovertemplate: '<b>Ano:</b> %{x}<br><b>' + (config.lineName || title) + ':</b> %{y}<extra></extra>',
-        name: config.lineName || title,
-        showlegend: !!config.backgroundBars
-      });
-
-      const layout = JSON.parse(JSON.stringify(commonLayout));
-      layout.yaxis.title = yTitle;
-      layout.yaxis.tickformat = tickformat;
-      layout.margin = { t: 20, r: 35, b: 60, l: 60 };
-      layout.showlegend = !!config.backgroundBars;
-
-      if (config.backgroundBars && Array.isArray(config.backgroundBars.values)) {
-        const values = config.backgroundBars.values.map(v => Number(v) || 0);
-        const maxBar = Math.max(...values, 0);
-        layout.yaxis2 = {
-          overlaying: 'y',
-          side: 'right',
-          showgrid: false,
-          zeroline: false,
-          showline: false,
-          fixedrange: true,
-          tickfont: { size: 10, color: '#9ca3af' },
-          title: {
-            text: config.backgroundBars.axisTitle || 'Brasil',
-            font: { size: 11, color: '#6b7280' }
-          },
-          range: [0, maxBar * 1.08]
-        };
-      }
-
-      Plotly.newPlot(divId, traces, layout, chartConfig);
-    }
-
-    function renderOverallCharts() {
-      buildLineChart(
-        'overallFwciChart',
-        dashboardData.overall.years,
-        dashboardData.overall.fwci,
-        colors.blue,
-        'FWCI',
-        'FWCI',
-        '.2f'
-      );
-
-      buildLineChart(
-        'overallOutputChart',
-        dashboardData.overall.years,
-        dashboardData.overall.output,
-        colors.green,
-        'Produção Científica',
-        'Publicações',
-        '.0f',
-        {
-          lineName: 'UFF',
-          backgroundBars: {
-            values: dashboardData.overall.outputBrazil,
-            color: colors.green,
-            name: 'Brasil (barras)',
-            axisTitle: 'Brasil',
-            opacity: 0.28
-          }
-        }
-      );
-
-      buildLineChart(
-        'overallCppChart',
-        dashboardData.overall.years,
-        dashboardData.overall.cpp,
-        colors.orange,
-        'Citações por Publicação',
-        'Citações / Pub.',
-        '.1f'
-      );
-
-      buildLineChart(
-        'overallCitationsChart',
-        dashboardData.overall.years,
-        dashboardData.overall.totalCitations,
-        colors.red,
-        'Citações Totais',
-        'Citações',
-        '.0f',
-        {
-          lineName: 'UFF',
-          backgroundBars: {
-            values: dashboardData.overall.totalCitationsBrazil,
-            color: colors.red,
-            name: 'Brasil (barras)',
-            axisTitle: 'Brasil',
-            opacity: 0.28
-          }
-        }
-      );
-    }
-
-    let currentAreaMetric = 'Scholarly.Output', currentRankingMetric = 'Scholarly.Output', currentHeatMetric = 'Scholarly.Output';
-    function populateAreas() { const select = document.getElementById('areaSelect'); select.innerHTML = ''; dashboardData.subjects.forEach(s => { const opt = document.createElement('option'); opt.value = s; opt.textContent = s; select.appendChild(opt); }); select.value = 'Medicine'; }
-    function updateTabs(containerId, activeButton) { const container = document.getElementById(containerId); if (container) container.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active')); if (activeButton) activeButton.classList.add('active'); }
-    function renderAreaChart() {
-      const area = document.getElementById('areaSelect').value;
-      const y = dashboardData.areaSeries[currentAreaMetric][area];
-      if (!y) return;
-      const x = dashboardData.years;
-      const trace = { x, y, type: 'scatter', mode: 'lines+markers', line: { color: colors.blue, width: 4, shape: 'spline' }, marker: { color: colors.blue, size: 8, line: { color: 'white', width: 2 } }, hovertemplate: '<b>Área:</b> ' + area + '<br><b>Ano:</b> %{x}<br><b>' + dashboardData.metricLabels[currentAreaMetric] + ':</b> %{y}<extra></extra>' };
-      const layout = JSON.parse(JSON.stringify(commonLayout)); layout.showlegend = false; layout.margin = { t: 20, r: 20, b: 60, l: 70 }; layout.yaxis.title = dashboardData.metricLabels[currentAreaMetric]; layout.yaxis.tickformat = (currentAreaMetric === 'Field.weighted.Citation.Impact' || currentAreaMetric === 'Citations.per.Publication') ? '.2f' : '.0f';
-      Plotly.newPlot('areaTrendChart', [trace], layout, chartConfig);
-    }
-    function renderRankingChart() {
-      const latestMap = dashboardData.areaSeries[currentRankingMetric];
-      const pairs = dashboardData.subjects.map(s => [s, latestMap[s] ? latestMap[s][latestMap[s].length - 1] : 0]).sort((a, b) => (b[1] ?? -Infinity) - (a[1] ?? -Infinity)).slice(0, 10);
-      const labels = pairs.map(p => abbreviate(p[0])).reverse();
-      const vals = pairs.map(p => p[1]).reverse();
-      const trace = { x: vals, y: labels, type: 'bar', orientation: 'h', marker: { color: colors.lightBlue, line: { color: colors.blue, width: 1 } }, text: vals.map(v => v.toFixed(v % 1 === 0 ? 0 : 2)), textposition: 'outside', textfont: { size: 9 }, hovertemplate: '<b>%{y}</b><br><b>' + dashboardData.metricLabels[currentRankingMetric] + ':</b> %{x}<extra></extra>' };
-      const layout = { ...commonLayout, showlegend: false, margin: { t: 20, r: 100, b: 40, l: 150 }, xaxis: { ...commonLayout.xaxis, title: dashboardData.metricLabels[currentRankingMetric], tickformat: (currentRankingMetric === 'Field.weighted.Citation.Impact' || currentRankingMetric === 'Citations.per.Publication') ? '.2f' : '.0f', fixedrange: true }, yaxis: { ...commonLayout.yaxis, fixedrange: true, automargin: true, tickfont: { size: 9 } } };
-      Plotly.newPlot('rankingChart', [trace], layout, chartConfig);
-      const top = pairs[0]; document.getElementById('rankingInsight').innerHTML = `<b>Ano mais recente (2025):</b> Líder: ${top[0]} (${top[1]})`;
-    }
-    function getOrderedSubjects(metric) {
-      const latestValues = dashboardData.subjects.map(s => {
-        const series = dashboardData.areaSeries[metric]?.[s];
-        const latest = series ? series[series.length - 1] : 0;
-        return { name: s, value: latest };
-      });
-      latestValues.sort((a, b) => b.value - a.value);
-      return latestValues.map(item => item.name);
-    }
-    // function renderHeatmap() {
-    //   const orderedSubjects = getOrderedSubjects(currentHeatMetric);
-    //   const z = orderedSubjects.map(s => dashboardData.areaSeries[currentHeatMetric][s]);
-    //   const yLabels = orderedSubjects.map(s => abbreviate(s));
-    //   const trace = { z: z, x: dashboardData.years, y: yLabels, type: 'heatmap', colorscale: 'YlOrRd', hoverongaps: false, hovertemplate: '<b>Área:</b> %{y}<br><b>Ano:</b> %{x}<br><b>' + dashboardData.metricLabels[currentHeatMetric] + ':</b> %{z}<extra></extra>' };
-    //   const layout = { paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', font: { family: 'Inter, sans-serif' }, margin: { t: 20, r: 20, b: 80, l: 150 }, xaxis: { fixedrange: true, title: 'Ano', tickvals: dashboardData.years, tickformat: 'd', tickangle: -45 }, yaxis: { fixedrange: true, autorange: 'reversed', tickfont: { size: 8 } } };
-    //   Plotly.newPlot('heatmapChart', [trace], layout, chartConfig);
-    // }
-    function renderHeatmap() {
-        const orderedSubjects = getOrderedSubjects(currentHeatMetric);
-        const z = orderedSubjects.map(s => dashboardData.areaSeries[currentHeatMetric][s]);
-        const yLabels = orderedSubjects.map(s => abbreviate(s));
-
-        const values = z.flat().filter(v => v !== null && v !== undefined && !Number.isNaN(v));
-        const zmin = values.length ? Math.min(...values) : 0;
-        const zmax = values.length ? Math.max(...values) : 1;
-
-        const tickYears = dashboardData.years.filter((_, idx) => idx % 3 === 0);
-
-        const trace = {
-          z: z,
-          x: dashboardData.years,
-          y: yLabels,
-          type: 'heatmap',
-          hoverongaps: false,
-          zmin: zmin,
-          zmax: zmax,
-          colorscale: [
-            [0.00, '#4caf50'],  // verde mais escuro (melhor contraste)
-            [0.25, '#c0ca33'],  // amarelo-esverdeado mais distinto
-            [0.50, '#ffb300'],  // laranja
-            [0.75, '#f4511e'],  // laranja-avermelhado mais forte
-            [1.00, '#b71c1c']   // vermelho profundo
-          ],
-          xgap: 1,
-          ygap: 1,
-          hovertemplate:
-            '<b>Área:</b> %{y}<br>' +
-            '<b>Ano:</b> %{x}<br>' +
-            '<b>' + dashboardData.metricLabels[currentHeatMetric] + ':</b> %{z}<extra></extra>',
-          colorbar: {
-            orientation: 'h',
-            x: 0.5,
-            xanchor: 'center',
-            y: -0.22,
-            len: 0.96,
-            thickness: 12,
-            outlinewidth: 0,
-            tickmode: 'array',
-            tickvals: [zmin, zmax],
-            ticktext: ['Menor', 'Maior'],
-            tickfont: { size: 10, color: '#6b7280' }
-          }
-        };
-
-        const layout = {
-          paper_bgcolor: 'rgba(0,0,0,0)',
-          plot_bgcolor: '#ffffff',
-          font: { family: 'Inter, sans-serif', color: '#334155' },
-          margin: { t: 12, r: 20, b: 90, l: 105 },
-          xaxis: {
-            fixedrange: true,
-            side: 'top',
-            tickmode: 'array',
-            tickvals: tickYears,
-            ticktext: tickYears.map(String),
-            tickfont: { size: 12, color: '#94a3b8' },
-            showgrid: false,
-            zeroline: false,
-            showline: false,
-            ticks: ''
-          },
-          yaxis: {
-            fixedrange: true,
-            autorange: 'reversed',
-            tickfont: { size: 10, color: '#808080' },
-            showgrid: false,
-            zeroline: false,
-            showline: false,
-            automargin: true,
-            ticks: ''
-          },
-          hovermode: 'closest',
-          showlegend: false,
-          shapes: []
-        };
-
-        Plotly.newPlot('heatmapChart', [trace], layout, chartConfig).then((gd) => {
-          let lastHoverKey = null;
-
-          gd.on('plotly_hover', function (ev) {
-            if (!ev || !ev.points || !ev.points.length) return;
-
-            const p = ev.points[0];
-            const xIdx = dashboardData.years.indexOf(p.x);
-            const yIdx = yLabels.indexOf(p.y);
-
-            if (xIdx === -1 || yIdx === -1) return;
-
-            const key = `${xIdx}-${yIdx}`;
-            if (key === lastHoverKey) return;
-            lastHoverKey = key;
-
-            const shape = {
-              type: 'rect',
-              xref: 'x',
-              yref: 'y',
-              x0: dashboardData.years[xIdx] - 0.5,
-              x1: dashboardData.years[xIdx] + 0.5,
-              y0: yLabels[yIdx],
-              y1: yLabels[yIdx],
-              line: {
-                color: 'rgba(255,255,255,0.95)',
-                width: 2
-              },
-              fillcolor: 'rgba(255,255,255,0.12)'
-            };
-
-            Plotly.relayout(gd, { shapes: [shape] });
-          });
-
-          gd.on('plotly_unhover', function () {
-            lastHoverKey = null;
-            Plotly.relayout(gd, { shapes: [] });
-          });
-        });
-      }
-
-    function renderTop3Trend() {
-      const latestOutputs = dashboardData.subjects.map(s => ({ area: s, value: dashboardData.areaSeries['Scholarly.Output'][s]?.[dashboardData.areaSeries['Scholarly.Output'][s].length - 1] || 0 }));
-      const top3 = latestOutputs.sort((a, b) => b.value - a.value).slice(0, 3).map(item => item.area);
-      const traces = [];
-      const palette = ['#1f77b4', '#ff7f0e', '#2ca02c'];
-      top3.forEach((area, idx) => {
-        const y = dashboardData.areaSeries['Scholarly.Output'][area];
-        traces.push({ x: dashboardData.years, y, type: 'scatter', mode: 'lines', line: { width: 3, color: palette[idx] }, name: area, hovertemplate: `<b>${area}</b><br>Ano: %{x}<br>Publicações: %{y}<extra></extra>` });
-      });
-      const layout = { ...commonLayout, showlegend: true, legend: { orientation: 'h', y: -0.25 }, margin: { t: 20, r: 20, b: 60, l: 70 }, yaxis: { title: 'Produção Científica (publicações)', fixedrange: true }, xaxis: { ...commonLayout.xaxis, fixedrange: true } };
-      Plotly.newPlot('top3TrendChart', traces, layout, chartConfig);
-    }
-
-  function renderScatterChart() {
-    const latestIndex = dashboardData.years.length - 1;
-    let points = [];
-
-    for (const subject of dashboardData.subjects) {
-      const output = dashboardData.areaSeries['Scholarly.Output'][subject]?.[latestIndex];
-      const fwci = dashboardData.areaSeries['Field.weighted.Citation.Impact'][subject]?.[latestIndex];
-
-      if (output != null && fwci != null) {
-        points.push({
-          name: subject,
-          output,
-          fwci,
-          label: abbreviate(subject)
-        });
-      }
-    }
-
-    // 🔥 Ordena por relevância (FWCI ou output)
-    const topN = 8;
-    const topPoints = [...points]
-      .sort((a, b) => b.fwci - a.fwci)
-      .slice(0, topN);
-
-    const trace = {
-      x: points.map(p => p.output),
-      y: points.map(p => p.fwci),
-      mode: 'markers',
-      marker: {
-        size: 11,
-        color: points.map(p => p.fwci),
-
-        // 🎨 nova paleta
-        colorscale: 'Turbo',
-
-        // 🔥 deixa mais equilibrado visualmente
-        cmin: Math.min(...points.map(p => p.fwci)),
-        cmax: Math.max(...points.map(p => p.fwci)),
-
-        showscale: true,
-        colorbar: {
-          title: 'FWCI',
-          thickness: 12,
-          outlinewidth: 0,
-          tickfont: { size: 10 }
+      // Subáreas por ano: [nome, publicações, citações, citações por publicação, FWCI], da maior para a menor produção
+      subareas: {
+        2025: {
+          "Agricultural and Biological Sciences": [["Food Science", 91, 218, 2.4, 0.85], ["Aquatic Science", 65, 75, 1.2, 0.92], ["Ecology, Evolution, Behavior and Systematics", 62, 78, 1.3, 1.03], ["Animal Science and Zoology", 53, 30, 0.6, 0.63], ["Plant Science", 47, 41, 0.9, 0.58], ["General Agricultural and Biological Sciences", 31, 20, 0.6, 0.82], ["Agronomy and Crop Science", 19, 11, 0.6, 0.37], ["Agricultural and Biological Sciences (miscellaneous)", 10, 14, 1.4, 0.79], ["Horticulture", 10, 3, 0.3, 0.2], ["Soil Science", 7, 4, 0.6, 0.34], ["Insect Science", 5, 1, 0.2, 0.25], ["Forestry", 4, 0, 0, 0]],
+          "Arts and Humanities": [["History", 49, 6, 0.1, 0.36], ["General Arts and Humanities", 21, 4, 0.2, 0.86], ["Arts and Humanities (miscellaneous)", 17, 3, 0.2, 0.19], ["Archeology (arts and humanities)", 15, 12, 0.8, 0.93], ["Literature and Literary Theory", 15, 0, 0, 0], ["Language and Linguistics", 14, 2, 0.1, 0.29], ["Philosophy", 12, 3, 0.3, 0.22], ["Visual Arts and Performing Arts", 11, 0, 0, 0], ["History and Philosophy of Science", 8, 2, 0.3, 0.58], ["Religious Studies", 4, 5, 1.3, 2.81], ["Music", 3, 0, 0, 0], ["Museology", 1, 0, 0, 0]],
+          "Biochemistry, Genetics and Molecular Biology": [["Biochemistry", 76, 207, 2.7, 0.98], ["Molecular Biology", 37, 120, 3.2, 1.2], ["General Biochemistry,Genetics and Molecular Biology", 37, 25, 0.7, 0.64], ["Molecular Medicine", 31, 56, 1.8, 0.93], ["Physiology", 27, 16, 0.6, 0.43], ["Cell Biology", 24, 27, 1.1, 0.79], ["Biotechnology", 21, 136, 6.5, 1.84], ["Clinical Biochemistry", 21, 28, 1.3, 0.71], ["Genetics", 14, 10, 0.7, 0.53], ["Cancer Research", 12, 36, 3, 0.91], ["Biophysics", 9, 12, 1.3, 0.76], ["Endocrinology", 8, 8, 1, 0.85], ["Biochemistry, Genetics and Molecular Biology (miscellaneous)", 7, 18, 2.6, 1.04], ["Developmental Biology", 5, 3, 0.6, 0.47], ["Structural Biology", 2, 3, 1.5, 0.66], ["Aging", 1, 78, 78, 20.59]],
+          "Business, Management and Accounting": [["General Business,Management and Accounting", 32, 6, 0.2, 0.13], ["Strategy and Management", 28, 39, 1.4, 0.64], ["Management of Technology and Innovation", 22, 14, 0.6, 0.29], ["Business and International Management", 19, 24, 1.3, 0.74], ["Tourism, Leisure and Hospitality Management", 11, 13, 1.2, 0.67], ["Accounting", 11, 7, 0.6, 0.74], ["Organizational Behavior and Human Resource Management", 10, 13, 1.3, 0.72], ["Business, Management and Accounting (miscellaneous)", 8, 9, 1.1, 0.54], ["Marketing", 6, 9, 1.5, 0.72], ["Management Information Systems", 5, 5, 1, 0.63]],
+          "Chemical Engineering": [["General Chemical Engineering", 62, 105, 1.7, 0.52], ["Process Chemistry and Technology", 29, 66, 2.3, 0.99], ["Bioengineering", 29, 50, 1.7, 0.76], ["Chemical Engineering (miscellaneous)", 18, 36, 2, 0.94], ["Catalysis", 16, 30, 1.9, 0.63], ["Fluid Flow and Transfer Processes", 13, 24, 1.8, 0.85], ["Chemical Health and Safety", 3, 6, 2, 0.64], ["Filtration and Separation", 2, 2, 1, 0.14], ["Colloid and Surface Chemistry", 1, 3, 3, 1.09]],
+          "Chemistry": [["General Chemistry", 121, 158, 1.3, 0.48], ["Analytical Chemistry", 48, 102, 2.1, 0.84], ["Organic Chemistry", 45, 84, 1.9, 0.76], ["Physical and Theoretical Chemistry", 38, 65, 1.7, 0.77], ["Inorganic Chemistry", 24, 30, 1.3, 0.58], ["Spectroscopy", 23, 39, 1.7, 0.82], ["Chemistry (miscellaneous)", 20, 27, 1.4, 0.49], ["Electrochemistry", 10, 23, 2.3, 0.93]],
+          "Computer Science": [["Computer Science Applications", 102, 57, 0.6, 0.4], ["General Computer Science", 90, 53, 0.6, 0.52], ["Computer Networks and Communications", 56, 59, 1.1, 1.05], ["Software", 49, 44, 0.9, 0.48], ["Artificial Intelligence", 34, 32, 0.9, 0.71], ["Information Systems", 33, 63, 1.9, 1.15], ["Signal Processing", 26, 24, 0.9, 1.43], ["Computational Theory and Mathematics", 25, 22, 0.9, 0.51], ["Computer Graphics and Computer-Aided Design", 23, 20, 0.9, 0.8], ["Human-Computer Interaction", 23, 19, 0.8, 0.71], ["Hardware and Architecture", 16, 17, 1.1, 0.7], ["Computer Science (miscellaneous)", 7, 14, 2, 4.49], ["Computer Vision and Pattern Recognition", 7, 7, 1, 0.52]],
+          "Decision Sciences": [["Management Science and Operations Research", 35, 33, 0.9, 0.4], ["Information Systems and Management", 18, 8, 0.4, 0.54], ["General Decision Sciences", 8, 8, 1, 0.3], ["Statistics, Probability and Uncertainty", 7, 1, 0.1, 0.11], ["Decision Sciences (miscellaneous)", 1, 0, 0, 0]],
+          "Dentistry": [["General Dentistry", 59, 68, 1.2, 0.92], ["Oral Surgery", 18, 18, 1, 0.8], ["Orthodontics", 9, 4, 0.4, 0.61], ["Dentistry (miscellaneous)", 5, 5, 1, 2.44], ["Periodontics", 4, 45, 11.3, 5.35], ["Dental Assisting", 1, 4, 4, 10.76], ["Dental Hygiene", 1, 4, 4, 10.76]],
+          "Earth and Planetary Sciences": [["Oceanography", 48, 68, 1.4, 1.12], ["Geology", 37, 26, 0.7, 0.62], ["Earth-Surface Processes", 31, 36, 1.2, 0.9], ["General Earth and Planetary Sciences", 25, 9, 0.4, 0.22], ["Paleontology", 23, 27, 1.2, 1.08], ["Geophysics", 18, 6, 0.3, 0.23], ["Geochemistry and Petrology", 16, 31, 1.9, 1.02], ["Atmospheric Science", 15, 12, 0.8, 0.5], ["Space and Planetary Science", 11, 113, 10.3, 4.14], ["Economic Geology", 10, 3, 0.3, 0.23], ["Computers in Earth Sciences", 9, 11, 1.2, 0.69], ["Stratigraphy", 7, 6, 0.9, 0.74], ["Geotechnical Engineering and Engineering Geology", 5, 12, 2.4, 1.17], ["Earth and Planetary Sciences (miscellaneous)", 5, 6, 1.2, 0.75]],
+          "Economics, Econometrics and Finance": [["General Economics,Econometrics and Finance", 28, 7, 0.3, 0.37], ["Economics and Econometrics", 27, 102, 3.8, 1.58], ["Finance", 17, 10, 0.6, 0.56], ["Economics, Econometrics and Finance (miscellaneous)", 5, 2, 0.4, 0.38]],
+          "Energy": [["Energy Engineering and Power Technology", 67, 88, 1.3, 0.71], ["Renewable Energy, Sustainability and the Environment", 64, 95, 1.5, 0.6], ["General Energy", 17, 10, 0.6, 0.83], ["Fuel Technology", 11, 33, 3, 1.18], ["Energy (miscellaneous)", 8, 16, 2, 0.89], ["Nuclear Energy and Engineering", 4, 4, 1, 0.39]],
+          "Engineering": [["Electrical and Electronic Engineering", 94, 77, 0.8, 0.44], ["Mechanical Engineering", 66, 81, 1.2, 0.52], ["Industrial and Manufacturing Engineering", 64, 65, 1, 0.56], ["General Engineering", 59, 70, 1.2, 0.82], ["Mechanics of Materials", 51, 59, 1.2, 0.5], ["Civil and Structural Engineering", 34, 56, 1.6, 1.04], ["Automotive Engineering", 30, 5, 0.2, 0.09], ["Control and Systems Engineering", 29, 27, 0.9, 0.99], ["Building and Construction", 19, 38, 2, 0.7], ["Engineering (miscellaneous)", 18, 35, 1.9, 2.15], ["Ocean Engineering", 15, 23, 1.5, 0.82], ["Safety, Risk, Reliability and Quality", 12, 9, 0.8, 0.64], ["Architecture", 10, 13, 1.3, 0.64], ["Biomedical Engineering", 10, 5, 0.5, 0.31], ["Computational Mechanics", 8, 13, 1.6, 1.01], ["Aerospace Engineering", 7, 6, 0.9, 0.46], ["Media Technology", 4, 1, 0.3, 0.87]],
+          "Environmental Science": [["General Environmental Science", 59, 63, 1.1, 0.67], ["Pollution", 37, 57, 1.5, 0.73], ["Management, Monitoring, Policy and Law", 30, 95, 3.2, 1.71], ["Environmental Chemistry", 28, 34, 1.2, 0.56], ["Ecology", 28, 32, 1.1, 0.94], ["Water Science and Technology", 25, 30, 1.2, 0.64], ["Environmental Science (miscellaneous)", 23, 21, 0.9, 0.47], ["Global and Planetary Change", 19, 23, 1.2, 1.08], ["Health, Toxicology and Mutagenesis", 18, 26, 1.4, 0.63], ["Waste Management and Disposal", 13, 21, 1.6, 0.72], ["Environmental Engineering", 11, 11, 1, 0.5], ["Nature and Landscape Conservation", 10, 14, 1.4, 0.98], ["Ecological Modeling", 3, 3, 1, 0.47]],
+          "Health Professions": [["Physical Therapy, Sports Therapy and Rehabilitation", 11, 49, 4.5, 2.85], ["Health Professions (miscellaneous)", 8, 6, 0.8, 0.48], ["Speech and Hearing", 6, 2, 0.3, 0.85], ["Pharmacy", 3, 0, 0, 0], ["Health Information Management", 2, 6, 3, 7.37], ["Radiological and Ultrasound Technology", 1, 2, 2, 1.42], ["General Health Professions", 1, 0, 0, 0], ["Medical Laboratory Technology", 1, 0, 0, 0], ["Occupational Therapy", 1, 0, 0, 0], ["Optometry", 1, 0, 0, 0]],
+          "Immunology and Microbiology": [["Microbiology", 42, 71, 1.7, 0.96], ["Immunology", 20, 20, 1, 0.6], ["General Immunology and Microbiology", 18, 19, 1.1, 1.11], ["Parasitology", 18, 12, 0.7, 0.65], ["Applied Microbiology and Biotechnology", 16, 41, 2.6, 0.91], ["Virology", 9, 19, 2.1, 1.79]],
+          "Materials Science": [["General Materials Science", 89, 144, 1.6, 0.7], ["Electronic, Optical and Magnetic Materials", 54, 76, 1.4, 0.63], ["Materials Chemistry", 32, 81, 2.5, 0.89], ["Surfaces, Coatings and Films", 23, 51, 2.2, 0.86], ["Metals and Alloys", 21, 37, 1.8, 0.69], ["Ceramics and Composites", 17, 33, 1.9, 0.68], ["Biomaterials", 13, 36, 2.8, 1.06], ["Materials Science (miscellaneous)", 9, 8, 0.9, 0.31], ["Polymers and Plastics", 5, 11, 2.2, 0.89]],
+          "Mathematics": [["Applied Mathematics", 48, 45, 0.9, 0.72], ["Theoretical Computer Science", 37, 25, 0.7, 0.6], ["General Mathematics", 32, 19, 0.6, 1.42], ["Modeling and Simulation", 27, 23, 0.9, 0.6], ["Statistics and Probability", 20, 13, 0.7, 0.52], ["Mathematical Physics", 19, 25, 1.3, 0.88], ["Control and Optimization", 18, 21, 1.2, 0.72], ["Computational Mathematics", 15, 11, 0.7, 0.57], ["Analysis", 12, 8, 0.7, 0.96], ["Discrete Mathematics and Combinatorics", 11, 4, 0.4, 0.43], ["Algebra and Number Theory", 9, 7, 0.8, 1.42], ["Geometry and Topology", 7, 6, 0.9, 1.36], ["Logic", 3, 1, 0.3, 0.25], ["Numerical Analysis", 3, 1, 0.3, 0.24], ["Mathematics (miscellaneous)", 3, 0, 0, 0]],
+          "Medicine": [["Public Health, Environmental and Occupational Health", 85, 37, 0.4, 0.45], ["General Medicine", 69, 41, 0.6, 0.43], ["Infectious Diseases", 59, 64, 1.1, 0.97], ["Surgery", 54, 26, 0.5, 0.49], ["Cardiology and Cardiovascular Medicine", 48, 60, 1.3, 0.82], ["Neurology (clinical)", 44, 29, 0.7, 0.39], ["Microbiology (medical)", 29, 47, 1.6, 1.19], ["Health Policy", 29, 13, 0.4, 0.46], ["Oncology", 25, 51, 2, 0.89], ["Orthopedics and Sports Medicine", 24, 53, 2.2, 1.47], ["Psychiatry and Mental Health", 24, 8, 0.3, 0.28], ["Radiology, Nuclear Medicine and Imaging", 22, 16, 0.7, 0.53], ["Epidemiology", 20, 38, 1.9, 1.65], ["Medicine (miscellaneous)", 20, 15, 0.8, 0.51], ["Pharmacology (medical)", 18, 23, 1.3, 0.94], ["Obstetrics and Gynecology", 17, 41, 2.4, 2.03], ["Nephrology", 17, 32, 1.9, 1.64], ["Pediatrics, Perinatology and Child Health", 16, 10, 0.6, 0.81], ["Dermatology", 16, 6, 0.4, 0.28], ["Immunology and Allergy", 15, 18, 1.2, 0.71], ["Endocrinology, Diabetes and Metabolism", 15, 11, 0.7, 0.38], ["Physiology (medical)", 14, 5, 0.4, 0.19], ["Ophthalmology", 14, 0, 0, 0], ["Otorhinolaryngology", 12, 13, 1.1, 1.43], ["Urology", 8, 20, 2.5, 2.24], ["Complementary and Alternative Medicine", 8, 10, 1.3, 0.47], ["Gastroenterology", 8, 9, 1.1, 1.04], ["Pulmonary and Respiratory Medicine", 8, 5, 0.6, 0.46], ["Health Informatics", 7, 13, 1.9, 3.21], ["Internal Medicine", 7, 7, 1, 0.58], ["Anesthesiology and Pain Medicine", 6, 11, 1.8, 1.15], ["Hematology", 6, 4, 0.7, 0.45], ["Critical Care and Intensive Care Medicine", 5, 11, 2.2, 1.68], ["Pathology and Forensic Medicine", 5, 3, 0.6, 0.43], ["Reproductive Medicine", 4, 16, 4, 2.57], ["Biochemistry (medical)", 4, 11, 2.8, 1.32], ["Hepatology", 4, 1, 0.3, 0.1], ["Histology", 4, 1, 0.3, 0.21], ["Rehabilitation", 4, 1, 0.3, 0.27], ["Transplantation", 3, 6, 2, 1.74], ["Rheumatology", 3, 0, 0, 0], ["Emergency Medicine", 2, 1, 0.5, 0.63], ["Genetics (clinical)", 2, 1, 0.5, 0.5], ["Anatomy", 1, 1, 1, 0.83], ["Embryology", 1, 0, 0, 0], ["Family Practice", 1, 0, 0, 0], ["Geriatrics and Gerontology", 1, 0, 0, 0]],
+          "Multidisciplinary": [["Multidisciplinary", 52, 48, 0.9, 0.42]],
+          "Neuroscience": [["Neurology", 23, 95, 4.1, 1.27], ["General Neuroscience", 12, 16, 1.3, 1.88], ["Biological Psychiatry", 12, 15, 1.3, 0.66], ["Cellular and Molecular Neuroscience", 10, 22, 2.2, 0.72], ["Behavioral Neuroscience", 7, 10, 1.4, 1.48], ["Sensory Systems", 5, 6, 1.2, 0.93], ["Cognitive Neuroscience", 4, 4, 1, 1.48], ["Neuroscience (miscellaneous)", 4, 0, 0, 0], ["Endocrine and Autonomic Systems", 2, 2, 1, 0.74], ["Developmental Neuroscience", 1, 1, 1, 0.61]],
+          "Nursing": [["General Nursing", 51, 12, 0.2, 0.36], ["Nutrition and Dietetics", 19, 48, 2.5, 0.93], ["Advanced and Specialized Nursing", 12, 0, 0, 0], ["Maternity and Midwifery", 6, 0, 0, 0], ["Community and Home Care", 5, 0, 0, 0], ["Medical and Surgical Nursing", 4, 0, 0, 0], ["Research and Theory", 3, 2, 0.7, 0.88], ["Fundamentals and Skills", 2, 2, 1, 1.31], ["Psychiatric Mental Health", 2, 0, 0, 0], ["Nursing (miscellaneous)", 1, 0, 0, 0], ["Assessment and Diagnosis", 1, 0, 0, 0], ["Leadership and Management", 1, 0, 0, 0], ["LPN and LVN", 1, 0, 0, 0], ["Pharmacology (nursing)", 1, 0, 0, 0]],
+          "Pharmacology, Toxicology and Pharmaceutics": [["Drug Discovery", 35, 63, 1.8, 0.8], ["Pharmacology", 31, 48, 1.5, 0.81], ["Pharmaceutical Science", 21, 38, 1.8, 0.74], ["Toxicology", 18, 32, 1.8, 0.81], ["General Pharmacology, Toxicology and Pharmaceutics", 15, 18, 1.2, 0.96], ["Pharmacology, Toxicology and Pharmaceutics (miscellaneous)", 6, 3, 0.5, 0.29]],
+          "Physics and Astronomy": [["Condensed Matter Physics", 90, 149, 1.7, 0.71], ["General Physics and Astronomy", 54, 62, 1.1, 0.6], ["Nuclear and High Energy Physics", 45, 25, 0.6, 0.33], ["Atomic and Molecular Physics, and Optics", 37, 52, 1.4, 0.75], ["Instrumentation", 24, 26, 1.1, 0.55], ["Statistical and Nonlinear Physics", 24, 19, 0.8, 0.57], ["Physics and Astronomy (miscellaneous)", 17, 10, 0.6, 0.41], ["Surfaces and Interfaces", 10, 24, 2.4, 0.85], ["Astronomy and Astrophysics", 8, 110, 13.8, 5.36], ["Acoustics and Ultrasonics", 5, 7, 1.4, 0.65], ["Radiation", 4, 7, 1.8, 1.2]],
+          "Psychology": [["General Psychology", 17, 14, 0.8, 0.52], ["Clinical Psychology", 8, 2, 0.3, 0.44], ["Social Psychology", 8, 2, 0.3, 0.21], ["Developmental and Educational Psychology", 7, 0, 0, 0], ["Applied Psychology", 4, 1, 0.3, 0.2], ["Neuropsychology and Physiological Psychology", 3, 2, 0.7, 1.62], ["Psychology (miscellaneous)", 2, 0, 0, 0], ["Experimental and Cognitive Psychology", 1, 0, 0, 0]],
+          "Social Sciences": [["Education", 57, 23, 0.4, 0.33], ["Geography, Planning and Development", 49, 99, 2, 0.91], ["General Social Sciences", 46, 35, 0.8, 0.95], ["Sociology and Political Science", 38, 29, 0.8, 0.62], ["Library and Information Sciences", 36, 36, 1, 0.56], ["Health (social science)", 34, 12, 0.4, 0.27], ["Communication", 34, 6, 0.2, 0.17], ["Law", 28, 8, 0.3, 0.24], ["Cultural Studies", 28, 5, 0.2, 0.35], ["Social Sciences (miscellaneous)", 25, 0, 0, 0], ["Urban Studies", 22, 13, 0.6, 0.38], ["Development", 15, 21, 1.4, 0.56], ["Linguistics and Language", 13, 3, 0.2, 0.58], ["Anthropology", 13, 1, 0.1, 0.09], ["Political Science and International Relations", 12, 4, 0.3, 0.6], ["Gender Studies", 10, 4, 0.4, 0.43], ["Archeology", 8, 9, 1.1, 2], ["Human Factors and Ergonomics", 4, 13, 3.3, 2.02], ["Public Administration", 4, 0, 0, 0], ["Transportation", 3, 1, 0.3, 0.24], ["Life-span and Life-course Studies", 1, 2, 2, 1.86], ["Safety Research", 1, 1, 1, 0.79], ["Demography", 1, 0, 0, 0]],
+          "Veterinary": [["General Veterinary", 49, 24, 0.5, 0.6], ["Food Animals", 16, 16, 1, 1.14], ["Veterinary (miscellaneous)", 4, 9, 2.3, 1.15], ["Equine", 3, 7, 2.3, 2.91], ["Small Animals", 3, 7, 2.3, 2.91]]
         },
-
-        line: {
-          width: 0.7,
-          color: 'white'
-        },
-
-        opacity: 0.85
-      },
-      hovertemplate:
-        '<b>%{customdata}</b><br>Produção: %{x}<br>FWCI: %{y}<extra></extra>',
-      customdata: points.map(p => p.name)
+        2026: {
+          "Agricultural and Biological Sciences": [["Aquatic Science", 20, 1, 0.1, 0.41], ["Ecology, Evolution, Behavior and Systematics", 17, 1, 0.1, 0.83], ["Food Science", 16, 1, 0.1, 0.57], ["Animal Science and Zoology", 10, 2, 0.2, 2.65], ["Plant Science", 9, 1, 0.1, 1.57], ["Soil Science", 5, 0, 0, 0], ["Agronomy and Crop Science", 4, 0, 0, 0], ["Forestry", 4, 0, 0, 0], ["General Agricultural and Biological Sciences", 1, 0, 0, 0], ["Agricultural and Biological Sciences (miscellaneous)", 1, 0, 0, 0], ["Horticulture", 1, 0, 0, 0], ["Insect Science", 1, 0, 0, 0]],
+          "Arts and Humanities": [["History", 6, 1, 0.2, 4.12], ["General Arts and Humanities", 4, 0, 0, 0], ["Language and Linguistics", 4, 0, 0, 0], ["Music", 2, 0, 0, 0], ["Arts and Humanities (miscellaneous)", 1, 0, 0, 0], ["Archeology (arts and humanities)", 1, 0, 0, 0], ["Literature and Literary Theory", 1, 0, 0, 0], ["Philosophy", 1, 0, 0, 0], ["Visual Arts and Performing Arts", 1, 0, 0, 0]],
+          "Biochemistry, Genetics and Molecular Biology": [["Biochemistry", 20, 3, 0.2, 0.87], ["Molecular Biology", 16, 0, 0, 0], ["Cancer Research", 9, 2, 0.2, 1.58], ["Clinical Biochemistry", 5, 0, 0, 0], ["Genetics", 5, 0, 0, 0], ["Molecular Medicine", 5, 0, 0, 0], ["Endocrinology", 4, 1, 0.3, 3.38], ["Biotechnology", 4, 0, 0, 0], ["Cell Biology", 4, 0, 0, 0], ["Biophysics", 2, 1, 0.5, 4.22], ["General Biochemistry,Genetics and Molecular Biology", 2, 0, 0, 0], ["Developmental Biology", 2, 0, 0, 0], ["Physiology", 2, 0, 0, 0], ["Structural Biology", 1, 0, 0, 0]],
+          "Business, Management and Accounting": [["General Business,Management and Accounting", 6, 0, 0, 0], ["Strategy and Management", 5, 0, 0, 0], ["Business and International Management", 4, 0, 0, 0], ["Accounting", 3, 1, 0.3, 2.25], ["Management of Technology and Innovation", 3, 0, 0, 0], ["Management Information Systems", 2, 0, 0, 0], ["Business, Management and Accounting (miscellaneous)", 1, 0, 0, 0]],
+          "Chemical Engineering": [["General Chemical Engineering", 18, 9, 0.5, 2.04], ["Process Chemistry and Technology", 4, 4, 1, 3.86], ["Bioengineering", 4, 0, 0, 0], ["Catalysis", 4, 0, 0, 0], ["Chemical Engineering (miscellaneous)", 2, 0, 0, 0], ["Fluid Flow and Transfer Processes", 2, 0, 0, 0], ["Colloid and Surface Chemistry", 1, 0, 0, 0]],
+          "Chemistry": [["General Chemistry", 16, 4, 0.3, 1.06], ["Analytical Chemistry", 14, 1, 0.1, 0.3], ["Organic Chemistry", 14, 0, 0, 0], ["Physical and Theoretical Chemistry", 12, 0, 0, 0], ["Inorganic Chemistry", 8, 0, 0, 0], ["Spectroscopy", 8, 0, 0, 0], ["Electrochemistry", 5, 1, 0.2, 0.89], ["Chemistry (miscellaneous)", 3, 0, 0, 0]],
+          "Computer Science": [["General Computer Science", 19, 0, 0, 0], ["Computer Science Applications", 13, 1, 0.1, 0.43], ["Computer Networks and Communications", 12, 0, 0, 0], ["Software", 8, 0, 0, 0], ["Signal Processing", 6, 0, 0, 0], ["Computational Theory and Mathematics", 4, 0, 0, 0], ["Information Systems", 3, 0, 0, 0], ["Artificial Intelligence", 2, 0, 0, 0], ["Hardware and Architecture", 2, 0, 0, 0], ["Human-Computer Interaction", 2, 0, 0, 0], ["Computer Science (miscellaneous)", 1, 0, 0, 0], ["Computer Vision and Pattern Recognition", 1, 0, 0, 0]],
+          "Decision Sciences": [["Management Science and Operations Research", 8, 0, 0, 0], ["Information Systems and Management", 3, 0, 0, 0], ["Statistics, Probability and Uncertainty", 3, 0, 0, 0]],
+          "Dentistry": [["General Dentistry", 14, 6, 0.4, 3.48], ["Oral Surgery", 8, 4, 0.5, 2.61], ["Orthodontics", 4, 0, 0, 0], ["Periodontics", 3, 1, 0.3, 2.17], ["Dentistry (miscellaneous)", 1, 0, 0, 0], ["Dental Assisting", 1, 0, 0, 0], ["Dental Hygiene", 1, 0, 0, 0]],
+          "Earth and Planetary Sciences": [["Oceanography", 16, 1, 0.1, 0.51], ["Earth-Surface Processes", 11, 0, 0, 0], ["Atmospheric Science", 6, 0, 0, 0], ["Geology", 6, 0, 0, 0], ["Paleontology", 6, 0, 0, 0], ["Stratigraphy", 5, 0, 0, 0], ["Earth and Planetary Sciences (miscellaneous)", 4, 0, 0, 0], ["Computers in Earth Sciences", 3, 0, 0, 0], ["General Earth and Planetary Sciences", 2, 0, 0, 0], ["Geochemistry and Petrology", 2, 0, 0, 0], ["Geophysics", 2, 0, 0, 0], ["Geotechnical Engineering and Engineering Geology", 2, 0, 0, 0], ["Space and Planetary Science", 2, 0, 0, 0]],
+          "Economics, Econometrics and Finance": [["General Economics,Econometrics and Finance", 10, 1, 0.1, 0], ["Economics and Econometrics", 9, 4, 0.4, 1.68], ["Economics, Econometrics and Finance (miscellaneous)", 3, 0, 0, 0], ["Finance", 2, 1, 0.5, 3.38]],
+          "Energy": [["Renewable Energy, Sustainability and the Environment", 9, 0, 0, 0], ["Energy Engineering and Power Technology", 5, 0, 0, 0], ["General Energy", 2, 0, 0, 0], ["Energy (miscellaneous)", 2, 0, 0, 0], ["Fuel Technology", 2, 0, 0, 0], ["Nuclear Energy and Engineering", 1, 0, 0, 0]],
+          "Engineering": [["Mechanical Engineering", 19, 3, 0.2, 0.54], ["Mechanics of Materials", 12, 1, 0.1, 0.47], ["Electrical and Electronic Engineering", 10, 0, 0, 0], ["Control and Systems Engineering", 9, 0, 0, 0], ["General Engineering", 8, 0, 0, 0], ["Industrial and Manufacturing Engineering", 5, 0, 0, 0], ["Aerospace Engineering", 3, 0, 0, 0], ["Automotive Engineering", 3, 0, 0, 0], ["Biomedical Engineering", 3, 0, 0, 0], ["Civil and Structural Engineering", 3, 0, 0, 0], ["Engineering (miscellaneous)", 2, 0, 0, 0], ["Safety, Risk, Reliability and Quality", 2, 0, 0, 0], ["Media Technology", 2, 0, 0, 0], ["Computational Mechanics", 1, 1, 1, 5.63], ["Ocean Engineering", 1, 0, 0, 0]],
+          "Environmental Science": [["Pollution", 20, 4, 0.2, 1.25], ["Environmental Chemistry", 11, 5, 0.5, 2.63], ["Water Science and Technology", 11, 4, 0.4, 1.04], ["Management, Monitoring, Policy and Law", 10, 0, 0, 0], ["General Environmental Science", 8, 0, 0, 0], ["Environmental Engineering", 7, 2, 0.3, 0.97], ["Health, Toxicology and Mutagenesis", 6, 1, 0.2, 1.67], ["Waste Management and Disposal", 6, 0, 0, 0], ["Environmental Science (miscellaneous)", 5, 0, 0, 0], ["Nature and Landscape Conservation", 4, 0, 0, 0], ["Ecological Modeling", 3, 2, 0.7, 2.26], ["Ecology", 3, 0, 0, 0], ["Global and Planetary Change", 1, 0, 0, 0]],
+          "Health Professions": [["Health Information Management", 1, 0, 0, 0], ["Physical Therapy, Sports Therapy and Rehabilitation", 1, 0, 0, 0]],
+          "Immunology and Microbiology": [["Microbiology", 7, 0, 0, 0], ["Parasitology", 5, 0, 0, 0], ["Applied Microbiology and Biotechnology", 2, 0, 0, 0], ["General Immunology and Microbiology", 1, 0, 0, 0], ["Immunology", 1, 0, 0, 0], ["Virology", 1, 0, 0, 0]],
+          "Materials Science": [["General Materials Science", 18, 2, 0.1, 0.26], ["Electronic, Optical and Magnetic Materials", 7, 0, 0, 0], ["Biomaterials", 6, 0, 0, 0], ["Materials Chemistry", 4, 2, 0.5, 3.04], ["Surfaces, Coatings and Films", 4, 0, 0, 0], ["Metals and Alloys", 3, 0, 0, 0], ["Ceramics and Composites", 2, 0, 0, 0], ["Polymers and Plastics", 2, 0, 0, 0], ["Materials Science (miscellaneous)", 1, 0, 0, 0]],
+          "Mathematics": [["Applied Mathematics", 21, 0, 0, 0], ["Theoretical Computer Science", 18, 0, 0, 0], ["Modeling and Simulation", 6, 0, 0, 0], ["Control and Optimization", 5, 0, 0, 0], ["Analysis", 4, 0, 0, 0], ["General Mathematics", 3, 0, 0, 0], ["Discrete Mathematics and Combinatorics", 3, 0, 0, 0], ["Computational Mathematics", 2, 0, 0, 0], ["Mathematical Physics", 2, 0, 0, 0], ["Statistics and Probability", 2, 0, 0, 0], ["Mathematics (miscellaneous)", 1, 0, 0, 0], ["Algebra and Number Theory", 1, 0, 0, 0]],
+          "Medicine": [["Neurology (clinical)", 21, 4, 0.2, 1.28], ["Surgery", 16, 2, 0.1, 0.49], ["Infectious Diseases", 14, 0, 0, 0], ["Oncology", 13, 3, 0.2, 1.75], ["Cardiology and Cardiovascular Medicine", 10, 5, 0.5, 2.74], ["Pharmacology (medical)", 9, 3, 0.3, 2.57], ["Radiology, Nuclear Medicine and Imaging", 9, 2, 0.2, 1.55], ["Microbiology (medical)", 9, 1, 0.1, 1.57], ["Public Health, Environmental and Occupational Health", 9, 0, 0, 0], ["Dermatology", 7, 2, 0.3, 1.89], ["Pediatrics, Perinatology and Child Health", 7, 2, 0.3, 3.12], ["General Medicine", 7, 0, 0, 0], ["Endocrinology, Diabetes and Metabolism", 7, 0, 0, 0], ["Nephrology", 6, 1, 0.2, 1.56], ["Psychiatry and Mental Health", 6, 1, 0.2, 1.2], ["Medicine (miscellaneous)", 3, 0, 0, 0], ["Anesthesiology and Pain Medicine", 3, 0, 0, 0], ["Physiology (medical)", 3, 0, 0, 0], ["Health Policy", 2, 0, 0, 0], ["Hematology", 2, 0, 0, 0], ["Immunology and Allergy", 2, 0, 0, 0], ["Internal Medicine", 2, 0, 0, 0], ["Orthopedics and Sports Medicine", 2, 0, 0, 0], ["Pathology and Forensic Medicine", 2, 0, 0, 0], ["Biochemistry (medical)", 1, 2, 2, 12.17], ["Anatomy", 1, 0, 0, 0], ["Critical Care and Intensive Care Medicine", 1, 0, 0, 0], ["Epidemiology", 1, 0, 0, 0], ["Health Informatics", 1, 0, 0, 0], ["Hepatology", 1, 0, 0, 0], ["Obstetrics and Gynecology", 1, 0, 0, 0], ["Otorhinolaryngology", 1, 0, 0, 0], ["Pulmonary and Respiratory Medicine", 1, 0, 0, 0], ["Urology", 1, 0, 0, 0]],
+          "Multidisciplinary": [["Multidisciplinary", 8, 0, 0, 0]],
+          "Neuroscience": [["Neurology", 9, 4, 0.4, 2.99], ["General Neuroscience", 5, 0, 0, 0], ["Cellular and Molecular Neuroscience", 2, 1, 0.5, 2.57], ["Neuroscience (miscellaneous)", 1, 0, 0, 0], ["Behavioral Neuroscience", 1, 0, 0, 0]],
+          "Nursing": [["Nutrition and Dietetics", 9, 1, 0.1, 1.01], ["General Nursing", 7, 0, 0, 0], ["Leadership and Management", 1, 0, 0, 0]],
+          "Pharmacology, Toxicology and Pharmaceutics": [["Drug Discovery", 6, 0, 0, 0], ["Pharmacology", 6, 0, 0, 0], ["Pharmaceutical Science", 4, 0, 0, 0], ["Toxicology", 4, 0, 0, 0], ["Pharmacology, Toxicology and Pharmaceutics (miscellaneous)", 2, 0, 0, 0], ["General Pharmacology, Toxicology and Pharmaceutics", 1, 0, 0, 0]],
+          "Physics and Astronomy": [["Condensed Matter Physics", 19, 0, 0, 0], ["General Physics and Astronomy", 16, 3, 0.2, 0.74], ["Atomic and Molecular Physics, and Optics", 6, 0, 0, 0], ["Statistical and Nonlinear Physics", 4, 0, 0, 0], ["Nuclear and High Energy Physics", 3, 1, 0.3, 4.63], ["Instrumentation", 3, 0, 0, 0], ["Surfaces and Interfaces", 3, 0, 0, 0], ["Radiation", 2, 0, 0, 0], ["Acoustics and Ultrasonics", 1, 0, 0, 0], ["Astronomy and Astrophysics", 1, 0, 0, 0]],
+          "Psychology": [["Social Psychology", 3, 0, 0, 0], ["General Psychology", 2, 0, 0, 0], ["Applied Psychology", 2, 0, 0, 0], ["Clinical Psychology", 1, 0, 0, 0], ["Developmental and Educational Psychology", 1, 0, 0, 0], ["Experimental and Cognitive Psychology", 1, 0, 0, 0]],
+          "Social Sciences": [["Geography, Planning and Development", 11, 0, 0, 0], ["Communication", 9, 14, 1.6, 3.36], ["Education", 5, 0, 0, 0], ["Cultural Studies", 5, 0, 0, 0], ["Sociology and Political Science", 4, 10, 2.5, 6.05], ["Law", 4, 0, 0, 0], ["Linguistics and Language", 4, 0, 0, 0], ["General Social Sciences", 3, 1, 0.3, 8.24], ["Social Sciences (miscellaneous)", 2, 0, 0, 0], ["Development", 1, 0, 0, 0], ["Health (social science)", 1, 0, 0, 0], ["Library and Information Sciences", 1, 0, 0, 0], ["Safety Research", 1, 0, 0, 0], ["Transportation", 1, 0, 0, 0], ["Anthropology", 1, 0, 0, 0], ["Public Administration", 1, 0, 0, 0], ["Urban Studies", 1, 0, 0, 0]],
+          "Veterinary": [["General Veterinary", 10, 0, 0, 0], ["Food Animals", 3, 2, 0.7, 8.83], ["Equine", 2, 1, 0.5, 6.48], ["Small Animals", 2, 1, 0.5, 6.48], ["Veterinary (miscellaneous)", 1, 0, 0, 0]]
+        }
+      }
     };
+  </script>
 
-    // 🔥 Labels como annotations (sem sobreposição direta)
-    const annotations = topPoints.map(p => ({
-      x: p.output,
-      y: p.fwci,
-      text: p.label,
-      showarrow: false,
-      font: { size: 10, color: '#111827' },
-      xanchor: 'left',
-      yanchor: 'bottom',
-      xshift: 4,
-      yshift: 4
-    }));
+  <script>
+    const FONTE = 'Inter, sans-serif';
+    const chartConfig = { responsive: true, displayModeBar: false, displaylogo: false };
+    const celular = () => window.innerWidth < 768;
+    const INICIO_CELULAR = 2016; // no celular os gráficos de barras abrem nos últimos anos
 
-    const layout = {
+    const n = dados.anos.indexOf(ANO_FINAL) + 1;
+    const anos = dados.anos.slice(0, n);
+    const ate = lista => lista.slice(0, n);
+    const final = lista => lista[n - 1];
+    const temValor = v => v !== null && v !== undefined;
+
+    const inteiro = v => v.toLocaleString('pt-BR');
+    const casas = c => v => v.toLocaleString('pt-BR', { minimumFractionDigits: c, maximumFractionDigits: c });
+
+    const metricas = {
+      publicacoes: { nome: 'Publicações', cor: '#047857', texto: inteiro },
+      citacoes: { nome: 'Citações', cor: '#1D4ED8', texto: inteiro },
+      porpub: { nome: 'Citações por publicação', cor: '#C2620A', texto: casas(1) },
+      fwci: { nome: 'FWCI', cor: '#6D28D9', texto: casas(2) }
+    };
+    const COR_BRASIL = '#475569';
+    const areas = Object.keys(dados.areas);
+
+    // Nomes curtos para o mapa de calor, a dispersão e telas estreitas
+    const curtos = {
+      'Agricultural and Biological Sciences': 'Agric. & Biol. Sci.',
+      'Arts and Humanities': 'Arts & Humanities',
+      'Biochemistry, Genetics and Molecular Biology': 'Biochem., Gen. & Mol. Biol.',
+      'Business, Management and Accounting': 'Business & Manag.',
+      'Chemical Engineering': 'Chemical Eng.',
+      'Earth and Planetary Sciences': 'Earth & Planetary Sci.',
+      'Economics, Econometrics and Finance': 'Economics & Finance',
+      'Environmental Science': 'Environmental Sci.',
+      'Immunology and Microbiology': 'Immunol. & Microbiol.',
+      'Pharmacology, Toxicology and Pharmaceutics': 'Pharmacol. & Toxicol.',
+      'Physics and Astronomy': 'Physics & Astronomy'
+    };
+    const curto = nome => curtos[nome] || nome;
+
+    // Objetos novos a cada chamada: o Plotly grava o range calculado de volta neles
+    const layoutBase = (altura, extra) => ({
+      height: altura,
       paper_bgcolor: 'rgba(0,0,0,0)',
       plot_bgcolor: 'rgba(0,0,0,0)',
-      font: { family: 'Inter, sans-serif' },
-      margin: { t: 40, r: 80, b: 60, l: 70 },
-
-      xaxis: {
-        title: 'Produção Científica',
-        gridcolor: 'rgba(0,0,0,0.04)',
-        zeroline: false
-      },
-
-      yaxis: {
-        title: 'FWCI',
-        gridcolor: 'rgba(0,0,0,0.04)',
-        zeroline: true,
-        zerolinecolor: '#d1d5db'
-      },
-
-      annotations,
-
-      shapes: [{
-        type: 'line',
-        xref: 'paper',
-        yref: 'y',
-        x0: 0,
-        x1: 1,
-        y0: 1,
-        y1: 1,
-        line: { color: '#ef4444', width: 1, dash: 'dot' }
-      }],
-
+      font: { family: FONTE, color: '#1f2937' },
+      margin: { t: 8, r: 8, b: 34, l: 8 },
       hovermode: 'closest',
-      showlegend: false
+      hoverlabel: { bgcolor: 'white', bordercolor: '#cfe3da', font: { family: FONTE, size: 12, color: '#1f2937' } },
+      showlegend: false,
+      ...extra
+    });
+
+    const eixoAnos = (lista, passo) => ({
+      fixedrange: true, showgrid: false, zeroline: false, showline: true, linecolor: '#cbd5d1',
+      tickmode: 'array', tickvals: lista.filter(a => (ANO_FINAL - a) % passo === 0), tickangle: 0,
+      tickfont: { size: 11, color: '#6b7280' },
+      range: [lista[0] - 0.6, ANO_FINAL + 0.6]
+    });
+
+    // ===== Barras por ano (contagens), a partir do zero =====
+    // compacto: versão dos quadros, com o valor escrito só no maior e no último ano
+    // brasil: linha em faixa própria acima das barras, também a partir do zero. Tem escala independente
+    // (o Brasil publica quase 40 vezes mais), por isso traz valores escritos a cada cinco anos.
+    function graficoBarras(id, valores, metrica, opcoes = {}) {
+      const { nome, cor, texto } = metrica;
+      const gd = document.getElementById(id);
+      const inicio = opcoes.resumido ? anos.indexOf(INICIO_CELULAR) : 0;
+      const x = anos.slice(inicio);
+      const y = ate(valores).slice(inicio);
+      const maior = Math.max(...y.filter(temValor));
+      const destaque = i => i === y.length - 1 || i === y.indexOf(maior);
+      const vertical = !opcoes.compacto;
+      const brasil = opcoes.brasil ? ate(opcoes.brasil).slice(inicio) : null;
+      const comparacao = i => brasil && temValor(brasil[i]) ? `<br>${casas(1)(y[i] / brasil[i] * 100)}% do Brasil` : '';
+      const apertado = vertical && celular() && !opcoes.resumido; // série completa no celular
+
+      const traces = [{
+        type: 'bar', name: nome, x, y,
+        width: 0.74,
+        marker: { color: cor, opacity: opcoes.compacto ? y.map((_, i) => destaque(i) ? 1 : 0.55) : 1 },
+        text: y.map((v, i) => !temValor(v) || (opcoes.compacto && !destaque(i)) ? '' : `<b>${texto(v)}</b>`),
+        textposition: 'outside', textangle: vertical ? -90 : 0, constraintext: 'none', cliponaxis: false,
+        textfont: { size: opcoes.compacto ? 10.5 : apertado ? 9 : 11.5, color: '#1f2937', family: FONTE },
+        customdata: y.map((v, i) => temValor(v) ? `<b>${x[i]}</b><br>${brasil ? 'UFF' : nome}: <b>${texto(v)}</b>${comparacao(i)}` : ''),
+        hovertemplate: '%{customdata}<extra></extra>'
+      }];
+      if (brasil) {
+        traces.push({
+          type: 'scatter', mode: 'lines+markers+text', name: 'Brasil', x, y: brasil, yaxis: 'y2',
+          line: { color: COR_BRASIL, width: 2.5 },
+          marker: { color: COR_BRASIL, opacity: 1, size: x.map(a => a % 5 === 0 ? 7 : 4), line: { color: 'white', width: x.map(a => a % 5 === 0 ? 1.2 : 0) } },
+          text: brasil.map((v, i) => temValor(v) && x[i] % 5 === 0 ? `<b>${inteiro(v)}</b>` : ''),
+          textposition: brasil.map((v, i) => i === brasil.length - 1 && v < brasil[i - 1] * 0.8 ? 'bottom center' : 'top center'), cliponaxis: false,
+          textfont: { size: apertado ? 9.5 : 11, color: COR_BRASIL, family: FONTE },
+          customdata: brasil.map((v, i) => temValor(v) ? `<b>${x[i]}</b><br>Brasil: <b>${inteiro(v)}</b>` : ''),
+          hovertemplate: '%{customdata}<extra></extra>'
+        });
+      }
+      // O zero da linha do Brasil fica a 70% da altura, e o maior valor, a 93%
+      const maiorBrasil = brasil ? Math.max(...brasil.filter(temValor)) : 0;
+
+      Plotly.newPlot(gd, traces, layoutBase(opcoes.compacto ? 150 : brasil ? 400 : 330, {
+        ...(brasil && { yaxis2: { overlaying: 'y', visible: false, fixedrange: true, range: [-maiorBrasil * 0.7 / 0.23, maiorBrasil * 0.3 / 0.23] } }),
+        xaxis: opcoes.compacto ? { ...eixoAnos(x, 1), tickvals: anosRedondos() } : { ...eixoAnos(x, 1), tickangle: -90, tickfont: { size: apertado ? 9 : 11, color: '#6b7280' } },
+        yaxis: { fixedrange: true, visible: false, range: [0, maior / (brasil ? 0.6 : vertical ? 0.84 : 0.82)] },
+        margin: { t: 8, r: brasil ? 18 : 8, b: opcoes.compacto ? 24 : 40, l: 8 }
+      }), chartConfig);
+    }
+
+    const anosRedondos = () => anos.filter(a => a % 10 === 5);
+
+    // ===== Linha com área, a partir do zero =====
+    // series: [{ nome, cor, valores, texto }]. O valor é escrito no maior, no menor e no último ano;
+    // os demais aparecem ao passar o mouse ou tocar.
+    //   referencia: { valor, nome } - linha horizontal de comparação
+    //   pontas: escreve só o primeiro e o último valor (gráfico com mais de uma linha)
+    function graficoLinha(id, series, opcoes = {}) {
+      const gd = document.getElementById(id);
+      const todos = series.flatMap(s => ate(s.valores)).filter(temValor);
+      const maior = Math.max(...todos, opcoes.referencia ? opcoes.referencia.valor : 0);
+
+      const ref = opcoes.referencia;
+      // Rótulo logo abaixo da linha de comparação: vira anotação com fundo, para a linha não cortar o número
+      const sobRef = v => ref && v < ref.valor && ref.valor - v < maior * 0.1;
+      const sobrepostos = [];
+
+      const traces = series.map(s => {
+        const y = ate(s.valores);
+        const validos = y.filter(temValor);
+        const ultimo = y.length - 1;
+        const pontos = opcoes.pontas ? [y.findIndex(temValor), ultimo] : [...new Set([y.indexOf(Math.max(...validos)), opcoes.compacto ? ultimo : y.indexOf(Math.min(...validos)), ultimo])]
+          .filter((i, _, lista) => i === ultimo || !lista.some(j => j > i && j - i < 4 && j === ultimo && y[i] < y[j])); // evita dois rótulos colados
+        const vale = i => i > 0 && i < ultimo ? y[i] <= y[i - 1] && y[i] <= y[i + 1] : y[i] < (i ? y[i - 1] : y[i + 1]);
+        pontos.filter(i => temValor(y[i]) && sobRef(y[i])).forEach(i => sobrepostos.push({
+          x: anos[i], y: y[i], text: `<b>${s.texto(y[i])}</b>`, showarrow: false, yanchor: 'bottom', yshift: 7, borderpad: 1,
+          bgcolor: 'white', font: { size: opcoes.compacto ? 10.5 : 12, color: '#1f2937', family: FONTE }
+        }));
+        return {
+          type: 'scatter', mode: 'lines+markers+text', name: s.nome, x: anos, y,
+          connectgaps: true,
+          line: { color: s.cor, width: opcoes.compacto ? 2 : 2.5 },
+          marker: { color: s.cor, size: y.map((_, i) => pontos.includes(i) ? 8 : opcoes.compacto ? 0 : 4), opacity: 1, line: { color: 'white', width: y.map((_, i) => pontos.includes(i) ? 1 : 0) } },
+          fill: 'tozeroy', fillcolor: s.cor + (series.length > 1 ? '0F' : '1A'),
+          text: y.map((v, i) => pontos.includes(i) && temValor(v) && !sobRef(v) ? `<b>${s.texto(v)}</b>` : ''),
+          textposition: y.map((v, i) => opcoes.pontas ? (i === ultimo ? 'middle right' : 'middle left') : i === ultimo && v <= maior * 0.2 ? 'top right' : vale(i) && v > maior * 0.2 ? 'bottom center' : i < 2 ? 'top right' : 'top center'),
+          textfont: { size: opcoes.compacto ? 10.5 : 12, color: '#1f2937', family: FONTE },
+          cliponaxis: false,
+          customdata: y.map((v, i) => temValor(v) ? `<b>${anos[i]}</b><br>${s.nome}: <b>${s.texto(v)}</b>` : ''),
+          hovertemplate: '%{customdata}<extra></extra>'
+        };
+      });
+
+      const eixo = eixoAnos(anos, 1);
+      eixo.tickvals = opcoes.compacto ? anosRedondos() : anos.filter(a => a % 5 === 0);
+      eixo.range = [anos[0] - 0.8, ANO_FINAL + (opcoes.pontas ? 0.8 : 1.6)];
+      Plotly.newPlot(gd, traces, layoutBase(opcoes.compacto ? 150 : 280, {
+        xaxis: eixo,
+        yaxis: { fixedrange: true, visible: false, range: [0, maior / 0.84] },
+        margin: { t: 8, r: opcoes.pontas ? 36 : 14, b: opcoes.compacto ? 24 : 34, l: opcoes.pontas ? 32 : 8 },
+        shapes: ref ? [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: ref.valor, y1: ref.valor, layer: 'below', line: { color: '#9ca3af', width: 1.2 } }] : [],
+        annotations: [...sobrepostos, ...(ref && ref.nome ? [{
+          xref: 'paper', x: 0, y: ref.valor, xanchor: 'left', yanchor: 'bottom', showarrow: false,
+          text: ref.nome, font: { size: 11, color: '#6b7280' }
+        }] : [])]
+      }), chartConfig);
+    }
+
+    // ===== Trajetória geral =====
+    function preencherCards() {
+      const g = dados.geral;
+      document.querySelectorAll('.ano-final').forEach(el => { el.textContent = ANO_FINAL; });
+      document.getElementById('card-publicacoes').textContent = inteiro(final(g.publicacoes));
+      document.getElementById('card-fwci').textContent = casas(2)(final(g.fwci));
+      document.getElementById('card-porpub').textContent = casas(1)(final(g.porpub));
+      document.getElementById('card-areas').textContent = areas.length;
+    }
+
+    // No celular, as barras abrem em 2016; o botão mostra a série completa
+    function comBotaoPeriodo(id, desenhar) {
+      const botao = document.createElement('button');
+      botao.type = 'button';
+      botao.className = 'botao-periodo';
+      document.getElementById(id).after(botao);
+      let resumido = celular();
+      let eraCelular = resumido;
+      const atualizar = () => {
+        desenhar(resumido);
+        botao.innerHTML = `<i class="fa-solid ${resumido ? 'fa-expand' : 'fa-compress'}"></i><span>${resumido ? 'Completo' : 'Desde ' + INICIO_CELULAR}</span>`;
+        botao.setAttribute('aria-pressed', !resumido);
+      };
+      botao.addEventListener('click', () => { resumido = !resumido; atualizar(); });
+      window.addEventListener('resize', () => {
+        if (celular() === eraCelular) return; // só reage ao cruzar o limite do celular
+        eraCelular = resumido = celular();
+        atualizar();
+      });
+      atualizar();
+    }
+
+    function montarGeral() {
+      const g = dados.geral;
+      const parte = (uff, brasil) => uff.map((v, i) => temValor(v) && temValor(brasil[i]) ? v / brasil[i] * 100 : null);
+      const pct = v => casas(1)(v) + '%';
+
+      comBotaoPeriodo('geral-publicacoes', resumido =>
+        graficoBarras('geral-publicacoes', g.publicacoes, metricas.publicacoes, { resumido, brasil: g.publicacoesBrasil }));
+      comBotaoPeriodo('geral-citacoes', resumido =>
+        graficoBarras('geral-citacoes', g.citacoes, metricas.citacoes, { resumido, brasil: g.citacoesBrasil }));
+      graficoLinha('geral-fwci', [{ ...metricas.fwci, valores: g.fwci }], { referencia: { valor: 1, nome: 'Média mundial' } });
+      graficoLinha('geral-porpub', [{ ...metricas.porpub, valores: g.porpub }]);
+      graficoLinha('geral-brasil', [
+        { ...metricas.publicacoes, texto: pct, valores: parte(g.publicacoes, g.publicacoesBrasil) },
+        { ...metricas.citacoes, texto: pct, valores: parte(g.citacoes, g.citacoesBrasil) }
+      ], { pontas: true });
+    }
+
+    // ===== Lista de áreas e área escolhida =====
+    const barra = (tamanho, cor, texto) => `<span class="barra" style="--t: ${tamanho.toFixed(4)}; --c: ${cor}"><i></i>${texto}</span>`;
+    const valorFinal = (area, m) => final(dados.areas[area][m]) || 0;
+    const estado = { ordem: 'publicacoes', area: null };
+
+    function montarLista() {
+      const chaves = Object.keys(metricas);
+      const maximo = Object.fromEntries(chaves.map(m => [m, Math.max(...areas.map(a => valorFinal(a, m)))]));
+      const ordenadas = [...areas].sort((a, b) => valorFinal(b, estado.ordem) - valorFinal(a, estado.ordem));
+
+      document.getElementById('areas-cabecalho').innerHTML = '<span>Área</span>' + chaves.map(m => `
+        <button type="button" class="ordenar ${m === estado.ordem ? 'active' : ''}" style="--c: ${metricas[m].cor}" data-ordem="${m}"
+          aria-pressed="${m === estado.ordem}" title="Ordenar por ${metricas[m].nome}">${m === 'porpub' ? 'Cit. por pub.' : metricas[m].nome}<i class="fas fa-arrow-down-wide-short"></i></button>`).join('') + '<span></span>';
+      document.querySelectorAll('.ordenar').forEach(btn => btn.addEventListener('click', () => {
+        estado.ordem = btn.dataset.ordem;
+        montarLista();
+        document.querySelector(`.ordenar[data-ordem="${estado.ordem}"]`).focus({ preventScroll: true });
+      }));
+
+      const lista = document.getElementById('areas-lista');
+      lista.innerHTML = ordenadas.map(a => `
+        <button type="button" class="area ${a === estado.area ? 'active' : ''}" data-area="${a}" aria-pressed="${a === estado.area}" title="Ver a evolução de ${a}">
+          <span class="nome">${a}</span>
+          ${chaves.map(m => barra(valorFinal(a, m) / maximo[m], metricas[m].cor, metricas[m].texto(valorFinal(a, m)))).join('')}
+          <i class="fas fa-chevron-right seta" aria-hidden="true"></i>
+        </button>`).join('');
+      lista.querySelectorAll('.area').forEach(btn => btn.addEventListener('click', () => {
+        mostrarArea(btn.dataset.area);
+        if (window.innerWidth >= 992) return; // lado a lado: já está na tela
+        const semAnimacao = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('detalhe-area').scrollIntoView({ behavior: semAnimacao ? 'auto' : 'smooth', block: 'start' });
+      }));
+    }
+
+    function montarDetalhe() {
+      document.getElementById('quadros-area').innerHTML = Object.entries(metricas).map(([m, { nome, cor }]) => `
+        <div class="quadro" style="--c: ${cor}"><h5>${nome}</h5><div id="area-${m}"></div></div>`).join('');
+      const seletor = document.getElementById('seletor-area');
+      seletor.innerHTML = areas.map(a => `<option>${a}</option>`).join('');
+      seletor.addEventListener('change', () => mostrarArea(seletor.value));
+    }
+
+    function mostrarArea(area) {
+      estado.area = area;
+      document.getElementById('seletor-area').value = area;
+      document.querySelectorAll('.area').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.area === area);
+        btn.setAttribute('aria-pressed', btn.dataset.area === area);
+      });
+
+      const a = dados.areas[area];
+      graficoBarras('area-publicacoes', a.publicacoes, metricas.publicacoes, { compacto: true });
+      graficoBarras('area-citacoes', a.citacoes, metricas.citacoes, { compacto: true });
+      graficoLinha('area-porpub', [{ ...metricas.porpub, valores: a.porpub }], { compacto: true });
+      graficoLinha('area-fwci', [{ ...metricas.fwci, valores: a.fwci }], { compacto: true, referencia: { valor: 1 } });
+
+      // Subáreas: [nome, publicações, citações, citações por publicação, FWCI], da maior para a menor produção
+      const sub = (dados.subareas[ANO_FINAL][area] || []).slice(0, 12);
+      const maxPub = Math.max(...sub.map(s => s[1]));
+      const maxFwci = Math.max(...sub.map(s => s[4]), 1);
+      document.getElementById('subareas').innerHTML = sub.map(([nome, pub, , , fwci]) => `
+        <div class="subarea"><span>${nome}</span>${barra(pub / maxPub, metricas.publicacoes.cor, inteiro(pub))}${barra(fwci / maxFwci, metricas.fwci.cor, casas(2)(fwci))}</div>`).join('');
+    }
+
+    // Abas simples: montarAbas(id, ['publicacoes', ...], desenhar)
+    function montarAbas(id, chaves, desenhar) {
+      const caixa = document.getElementById(id);
+      caixa.innerHTML = chaves.map(m => `<button type="button" class="tab-btn" style="--c: ${metricas[m].cor}" data-m="${m}">${metricas[m].nome}</button>`).join('');
+      const abrir = m => {
+        caixa.querySelectorAll('.tab-btn').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.m === m);
+          btn.setAttribute('aria-pressed', btn.dataset.m === m);
+        });
+        desenhar(m);
+      };
+      caixa.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => abrir(btn.dataset.m)));
+      abrir(chaves[0]);
+    }
+
+    // ===== Composição (% do total das áreas) =====
+    // As oito áreas com mais publicações no último ano, sempre na mesma ordem e cor, e as outras somadas.
+    // Só publicações e citações: médias (citações por publicação e FWCI) não se somam.
+    const coresComposicao = ['#047857', '#1D4ED8', '#C2620A', '#6D28D9', '#0E7490', '#BE185D', '#A16207', '#4D7C0F'];
+
+    function graficoComposicao(m) {
+      const principais = [...areas].sort((a, b) => valorFinal(b, 'publicacoes') - valorFinal(a, 'publicacoes')).slice(0, coresComposicao.length);
+      const total = anos.map((_, i) => areas.reduce((s, a) => s + (dados.areas[a][m][i] || 0), 0));
+      const parte = lista => lista.map((v, i) => (v || 0) / total[i] * 100);
+      const faixas = principais.map((a, k) => ({ nome: a, cor: coresComposicao[k], y: parte(ate(dados.areas[a][m])) }));
+      faixas.push({
+        nome: `Outras ${areas.length - principais.length} áreas`, cor: '#CBD5E1',
+        y: anos.map((_, i) => 100 - faixas.reduce((s, f) => s + f.y[i], 0))
+      });
+
+      const pct = v => casas(1)(v) + '%';
+      // a primeira da legenda fica no alto do gráfico
+      Plotly.newPlot('composicao', [...faixas].reverse().map(f => ({
+        type: 'scatter', mode: 'lines', stackgroup: 'um', name: f.nome, x: anos, y: f.y,
+        line: { width: 1, color: 'white' }, fillcolor: f.cor, hoveron: 'points',
+        customdata: f.y.map((v, i) => `<b>${anos[i]}</b><br>${f.nome}: <b>${pct(v)}</b>`),
+        hovertemplate: '%{customdata}<extra></extra>'
+      })), layoutBase(400, {
+        margin: { t: 8, r: 20, b: 34, l: 42 },
+        xaxis: { ...eixoAnos(anos, 5), range: [anos[0], ANO_FINAL + 0.02] },
+        yaxis: { fixedrange: true, range: [0, 100], ticksuffix: '%', tickvals: [0, 25, 50, 75, 100], showgrid: false, zeroline: false, tickfont: { size: 11, color: '#6b7280' } }
+      }), chartConfig);
+
+      document.getElementById('composicao-legenda').innerHTML = `<div class="titulo"><span>Área</span><span>${ANO_FINAL}</span></div>` +
+        faixas.map(f => `<div style="--c: ${f.cor}"><i></i>${f.nome}<b>${pct(f.y[f.y.length - 1])}</b></div>`).join('');
+    }
+
+    // ===== Mapa de calor =====
+    // Quanto mais escuro, maior o valor. A escala para no percentil 98, para poucos anos muito altos
+    // não apagarem a diferença entre os demais; o valor exato aparece ao passar o mouse ou tocar.
+    const tonsCalor = {
+      publicacoes: ['#F0FAF5', '#A7E3C6', '#34B27F', '#047857', '#033F2E'],
+      citacoes: ['#F1F5FE', '#B3C7F9', '#6A8FF0', '#1D4ED8', '#122B73'],
+      porpub: ['#FEF6EE', '#F8CFA3', '#EB9A4F', '#C2620A', '#6B3403'],
+      fwci: ['#F7F4FE', '#D3C2F8', '#A07DEC', '#6D28D9', '#3B1380']
     };
 
-    Plotly.newPlot('scatterChart', [trace], layout, chartConfig);
-  }
+    function graficoCalor(m) {
+      const { nome, texto } = metricas[m];
+      const ordem = [...areas].sort((a, b) => valorFinal(b, m) - valorFinal(a, m));
+      const z = ordem.map(a => ate(dados.areas[a][m]));
+      const valores = z.flat().filter(temValor).sort((a, b) => a - b);
+      const teto = valores[Math.floor((valores.length - 1) * 0.98)];
+      const tons = tonsCalor[m];
+      const estreito = celular();
+      const rotulos = ordem.map(a => estreito ? curto(a) : a);
 
-    function changeAreaMetric(metric, btn) { currentAreaMetric = metric; updateTabs('areaMetricTabs', btn); renderAreaChart(); }
-    function changeRankingMetric(metric, btn) { currentRankingMetric = metric; updateTabs('rankingMetricTabs', btn); renderRankingChart(); }
-    function changeHeatMetric(metric, btn) { currentHeatMetric = metric; updateTabs('heatMetricTabs', btn); renderHeatmap(); }
+      Plotly.newPlot('calor', [{
+        type: 'heatmap', z, x: anos, y: rotulos, zmin: 0, zmax: teto, xgap: 1, ygap: 1, hoverongaps: false,
+        colorscale: tons.map((t, i) => [i / (tons.length - 1), t]),
+        customdata: z.map((linha, i) => linha.map((v, j) => temValor(v) ? `<b>${ordem[i]}</b><br>${anos[j]} | ${nome}: <b>${texto(v)}</b>` : '')),
+        hovertemplate: '%{customdata}<extra></extra>',
+        colorbar: {
+          orientation: 'h', x: 0.5, xanchor: 'center', y: 0, yanchor: 'top', ypad: 10, len: estreito ? 0.9 : 0.4, thickness: 10, outlinewidth: 0,
+          tickmode: 'array', tickvals: [0, teto / 2, teto], ticktext: [texto(0), texto(m === 'porpub' || m === 'fwci' ? teto / 2 : Math.round(teto / 2)), texto(teto) + (estreito ? '+' : ' ou mais')],
+          tickfont: { size: 11, color: '#6b7280' }
+        }
+      }], layoutBase(estreito ? 640 : 720, {
+        margin: { t: 26, r: 8, b: 56, l: 8 },
+        xaxis: { fixedrange: true, side: 'top', tickmode: 'array', tickvals: anos.filter(a => a % 5 === 0), tickangle: 0, tickfont: { size: 11, color: '#6b7280' }, showgrid: false, zeroline: false, ticks: '' },
+        yaxis: { fixedrange: true, autorange: 'reversed', automargin: true, tickfont: { size: estreito ? 9.5 : 11.5, color: '#374151' }, showgrid: false, zeroline: false, ticks: '' }
+      }), chartConfig);
+    }
 
-    document.addEventListener('DOMContentLoaded', function () {
-      populateAreas();
-      renderOverallCharts();
-      renderAreaChart();
-      renderRankingChart();
-      renderHeatmap();
-      renderTop3Trend();
-      renderScatterChart();
+    // ===== Dispersão: publicações (escala logarítmica) x FWCI =====
+    function graficoDispersao() {
+      const gd = document.getElementById('dispersao');
+      const pontos = areas.map(a => ({ nome: a, x: valorFinal(a, 'publicacoes'), y: valorFinal(a, 'fwci') })).filter(p => p.x > 0);
+      const cor = p => p.y >= 1 ? metricas.fwci.cor : '#9CA3AF';
+      const marcas = [20, 50, 100, 200, 500, 1000];
+      const xs = pontos.map(p => p.x), ys = pontos.map(p => p.y);
+      const faixaX = [Math.log10(Math.min(...xs) * 0.86), Math.log10(Math.max(...xs) * 1.3)];
+      const faixaY = [Math.max(0, Math.min(...ys) - 0.12), Math.max(...ys) + 0.15];
+
+      Plotly.newPlot(gd, [{
+        type: 'scatter', mode: 'markers', x: xs, y: ys,
+        marker: { size: 13, color: pontos.map(cor), opacity: 0.9, line: { color: 'white', width: 1.5 } },
+        customdata: pontos.map(p => `<b>${p.nome}</b><br>Publicações: <b>${inteiro(p.x)}</b><br>FWCI: <b>${casas(2)(p.y)}</b>`),
+        hovertemplate: '%{customdata}<extra></extra>'
+      }], layoutBase(celular() ? 480 : 560, {
+        margin: { t: 10, r: 10, b: 50, l: 52 },
+        xaxis: {
+          type: 'log', range: faixaX, fixedrange: true, tickmode: 'array', tickvals: marcas, ticktext: marcas.map(inteiro),
+          title: { text: 'Publicações', font: { size: 12, color: '#6b7280' } }, tickfont: { size: 11, color: '#6b7280' }, gridcolor: '#f1f5f4', zeroline: false, showline: true, linecolor: '#cbd5d1'
+        },
+        yaxis: {
+          range: faixaY, fixedrange: true, tickformat: ',.1f', dtick: 0.2,
+          title: { text: 'FWCI', font: { size: 12, color: '#6b7280' } }, tickfont: { size: 11, color: '#6b7280' }, gridcolor: '#f1f5f4', zeroline: false
+        },
+        separators: ',.',
+        shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: 1, y1: 1, layer: 'below', line: { color: '#9ca3af', width: 1.5 } }]
+      }), chartConfig);
+
+      // Nome ao lado do ponto, onde couber sem cobrir outro nome ou ponto. Os de cima da média têm
+      // preferência; os que não couberem aparecem ao passar o mouse ou tocar.
+      const rotular = () => {
+        const { xaxis, yaxis } = gd._fullLayout;
+        const px = p => ({ cx: (Math.log10(p.x) - faixaX[0]) / (faixaX[1] - faixaX[0]) * xaxis._length, cy: (faixaY[1] - p.y) / (faixaY[1] - faixaY[0]) * yaxis._length });
+        const fonte = celular() ? 10 : 11;
+        const yMedia = px({ x: 1, y: 1 }).cy;
+        const fixos = pontos.map(p => { const { cx, cy } = px(p); return [cx - 6.5, cy - 6.5, cx + 6.5, cy + 6.5]; });
+        fixos.push([xaxis._length - 84, yMedia - 16, xaxis._length, yMedia], [0, yMedia - 1, xaxis._length, yMedia + 1]);
+
+        const posicionar = ordem => {
+          const ocupado = [...fixos];
+          const livre = c => c[0] >= 0 && c[2] <= xaxis._length && c[1] >= 0 && c[3] <= yaxis._length &&
+            !ocupado.some(o => c[0] < o[2] && c[2] > o[0] && c[1] < o[3] && c[3] > o[1]);
+          const notas = [];
+          ordem.forEach(p => {
+            const { cx, cy } = px(p);
+            const l = curto(p.nome).length * fonte * 0.56, a = fonte + 3;
+            const opcoes = [
+              { c: [cx + 10, cy - a / 2, cx + 10 + l, cy + a / 2], xanchor: 'left', yanchor: 'middle', xshift: 10, yshift: 0 },
+              { c: [cx - 10 - l, cy - a / 2, cx - 10, cy + a / 2], xanchor: 'right', yanchor: 'middle', xshift: -10, yshift: 0 },
+              { c: [cx - l / 2, cy - 9 - a, cx + l / 2, cy - 9], xanchor: 'center', yanchor: 'bottom', xshift: 0, yshift: 8 },
+              { c: [cx - l / 2, cy + 9, cx + l / 2, cy + 9 + a], xanchor: 'center', yanchor: 'top', xshift: 0, yshift: -8 },
+              ...[[1, -1], [-1, -1], [1, 1], [-1, 1]].map(([h, v]) => ({ // nas diagonais
+                c: [h > 0 ? cx + 6 : cx - 6 - l, v < 0 ? cy - 7 - a : cy + 7, h > 0 ? cx + 6 + l : cx - 6, v < 0 ? cy - 7 : cy + 7 + a],
+                xanchor: h > 0 ? 'left' : 'right', yanchor: v < 0 ? 'bottom' : 'top', xshift: 6 * h, yshift: -6 * v
+              }))
+            ];
+            const o = opcoes.find(op => livre(op.c));
+            if (!o) return;
+            ocupado.push(o.c);
+            notas.push({
+              x: Math.log10(p.x), y: p.y, text: curto(p.nome), showarrow: false, borderpad: 0,
+              xanchor: o.xanchor, yanchor: o.yanchor, xshift: o.xshift, yshift: o.yshift, font: { size: fonte, color: p.y >= 1 ? '#4C1D95' : '#4b5563' }
+            });
+          });
+          return notas;
+        };
+
+        // A ordem muda o que cabe: testa várias e fica com a que mostra mais nomes
+        const acima = pontos.filter(p => p.y >= 1), abaixo = pontos.filter(p => p.y < 1).sort((a, b) => b.x - a.x);
+        let melhor = [];
+        for (let k = 0; k < abaixo.length && melhor.length < pontos.length; k++) {
+          const giro = [...abaixo.slice(k), ...abaixo.slice(0, k)];
+          [giro, [...giro].reverse()].forEach(lista => {
+            const notas = posicionar([...acima, ...lista]);
+            if (notas.length > melhor.length) melhor = notas;
+          });
+        }
+        const notas = [{
+          xref: 'paper', x: 1, y: 1, xanchor: 'right', yanchor: 'bottom', showarrow: false, text: 'Média mundial', font: { size: 11, color: '#6b7280' }
+        }, ...melhor];
+        Plotly.relayout(gd, { annotations: notas });
+      };
+      rotular();
+      let largura = gd._fullLayout.xaxis._length;
+      gd.on('plotly_afterplot', () => {
+        if (Math.abs(gd._fullLayout.xaxis._length - largura) < 1) return; // só quando o gráfico muda de tamanho
+        largura = gd._fullLayout.xaxis._length;
+        rotular();
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      preencherCards();
+      montarGeral();
+      montarLista();
+      montarDetalhe();
+      mostrarArea([...areas].sort((a, b) => valorFinal(b, 'publicacoes') - valorFinal(a, 'publicacoes'))[0]);
+      montarAbas('abas-composicao', ['publicacoes', 'citacoes'], graficoComposicao);
+
+      let metricaCalor;
+      montarAbas('abas-calor', Object.keys(metricas), m => { metricaCalor = m; graficoCalor(m); });
+      let eraCelular = celular();
+      window.addEventListener('resize', () => {
+        if (celular() === eraCelular) return;
+        eraCelular = celular();
+        graficoCalor(metricaCalor); // nomes curtos no celular
+      });
+      graficoDispersao();
     });
+
+    /*
+     * Toque nos gráficos (celular)
+     * O Plotly bloqueia a rolagem da página quando o dedo começa em um gráfico. Aqui ele deixa de
+     * receber o toque: deslizar rola a página, dois dedos dão zoom e um toque curto mostra o valor.
+     */
+    (function () {
+      const PLOT_AREA = '.nsewdrag, .maindrag'; // área sensível dos gráficos (a legenda fica de fora)
+      const find = (el, selector) => el.closest ? el.closest(selector) : null;
+      const mouse = (type, el, t) => el.dispatchEvent(new MouseEvent(type, {
+        bubbles: true, clientX: t ? t.clientX : 0, clientY: t ? t.clientY : 0
+      }));
+      let start = null, shown = null;
+    
+      document.addEventListener('touchstart', e => {
+        const t = e.touches[0];
+        const area = find(e.target, PLOT_AREA);
+        start = area && e.touches.length === 1 ? { area, x: t.clientX, y: t.clientY, time: Date.now() } : null;
+        // ao tocar em outro lugar, some o valor que estava à mostra
+        if (shown && shown !== area) {
+          if (shown.isConnected) mouse('mouseout', shown);
+          shown = null;
+        }
+        if (find(e.target, '.js-plotly-plot')) e.stopPropagation();
+      }, { capture: true, passive: true });
+    
+      document.addEventListener('touchend', e => {
+        if (!start) return;
+        const { area, x, y, time } = start, t = e.changedTouches[0];
+        start = null;
+        const tap = Math.hypot(t.clientX - x, t.clientY - y) < 10 && Date.now() - time < 600;
+        if (!tap || !e.cancelable) return;
+        e.preventDefault(); // evita o mouse simulado pelo navegador, que apagaria o valor
+        mouse('mousemove', area, t);
+        shown = area;
+      }, { capture: true, passive: false });
+    
+      document.addEventListener('touchcancel', () => { start = null; }, { capture: true, passive: true });
+    })();
   </script>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 
